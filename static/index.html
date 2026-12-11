@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <!-- 使用 UTF-8 显示中文，移动端按设备宽度排版。defer 让脚本等页面节点解析完毕再绑定控件。 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f9fd">
@@ -11,7 +10,6 @@
 </head>
 <body>
   <div class="workspace">
-    <!-- 左栏保留新建会话的入口。工具列表由服务配置填充，避免页面和后端各维护一份清单。 -->
     <aside class="sidebar" aria-label="工作台导航">
       <div class="brand">
         <span class="agent-mark brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -34,7 +32,6 @@
         </button>
       </div>
 
-      <!-- 用标题标记工具区。脚本为每个工具创建可展开的说明。 -->
       <section class="sidebar-section tool-section" aria-labelledby="tools-heading">
         <h2 id="tools-heading" class="sidebar-heading">已注册工具</h2>
         <div id="tool-list" class="tool-list"></div>
@@ -46,7 +43,6 @@
       </div>
     </aside>
 
-    <!-- 主区用标题标记，便于屏幕阅读器跳转。顶栏同时提供折叠侧栏时仍可用的操作。 -->
     <main class="chat" aria-labelledby="chat-title">
       <header class="topbar">
         <div class="topbar-identity">
@@ -67,7 +63,6 @@
         </div>
       </header>
 
-      <!-- 欢迎区和消息区共用滚动容器，脚本在首轮提问后切换显示。 -->
       <div id="chat-scroll" class="chat-scroll">
         <section id="welcome" class="welcome" aria-labelledby="welcome-title">
           <div class="welcome-mark" aria-hidden="true">
@@ -78,12 +73,10 @@
           <div id="example-list" class="example-list" aria-label="示例问题"></div>
         </section>
 
-        <!-- 只在状态节点播报进度，避免重新渲染整段会话时重复播报旧消息。 -->
         <div id="conversation" class="conversation" aria-label="对话记录" hidden></div>
         <div id="reply-status" class="sr-only" role="status" aria-live="polite"></div>
       </div>
 
-      <!-- 输入区和聊天滚动区分开，长会话也能直接访问表单。初始禁用发送，等待服务配置。 -->
       <footer class="composer-wrap">
         <div class="composer-inner">
           <div id="connection-error" class="connection-error" role="alert" hidden>
@@ -97,7 +90,6 @@
               <span class="glyph glyph-up" aria-hidden="true"></span>
             </button>
           </form>
-          <!-- 只有配置返回可选策略后才显示下拉框。模型名和键盘提示在表单外展示。 -->
           <div class="composer-meta">
             <div class="composer-settings">
               <label id="strategy-control" class="strategy-control" hidden>
@@ -112,7 +104,6 @@
       </footer>
     </main>
 
-    <!-- 同一工具调用面板在宽屏常驻，在窄屏通过遮罩、关闭按钮和脚本切换为抽屉。 -->
     <button id="trace-backdrop" class="trace-backdrop" type="button" aria-label="关闭调用记录" hidden></button>
     <aside id="trace-panel" class="trace-panel" aria-labelledby="trace-title">
       <div class="trace-header">
