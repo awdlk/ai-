@@ -2,35 +2,68 @@
 
 一个基于 Python、LangChain 和 Flask 的中文对话应用。智能体可以查询当前时间、执行链式计算，并检索虚构的北辰差旅政策。网页显示工具调用、已验证的引用 ID 和本轮省略的历史问答数。实验数据和技术选型见 [API 测试报告](docs/api-test-report.md)。
 
-## 本地启动
+## 安装与启动
 
-需要 Python 3.10 或更高版本。在解压后的 `ai-agent` 目录用 PowerShell 运行以下命令。
+需要 Python 3.10 或更高版本。用 PowerShell 克隆仓库并安装依赖。如果已下载项目 ZIP，可以直接进入解压后的 `ai-agent` 目录，从创建虚拟环境开始。
 
 ```powershell
+git clone https://github.com/awdlk/ai-.git
+Set-Location ai-
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe app.py
 ```
 
-macOS 或 Linux 上将 `.\.venv\Scripts\python.exe` 换成 `./.venv/bin/python`。启动后打开 [本地应用](http://127.0.0.1:8000/)。如果端口被占用，可在启动命令后加 `--port 8001` 并访问对应端口。服务监听本机回环地址，按 `Ctrl+C` 停止。
+macOS 或 Linux 上用 `cd ai-` 进入仓库，将 `.\.venv\Scripts\python.exe` 换成 `./.venv/bin/python`。以终端显示的访问地址为准，默认打开 [本地应用](http://127.0.0.1:8000/)。如果端口被占用，在启动命令后加 `--port 8001`。按 `Ctrl+C` 停止服务。
 
-### 本地演示
+默认模式 `auto` 会根据是否配置密钥选择真实模型或本地演示。演示模式可以体验时间查询、计算和工具链。如果已经配置密钥，但这次只想演示，可在当前 PowerShell 设置 `$env:AGENT_MODE = 'demo'` 再启动。恢复自动选择时，将这一项设回 `auto` 或重新打开终端。
 
-未设置 API 密钥时，应用默认使用本地规则演示。点击网页中的示例即可执行时间查询与计算。规则演示支持常见城市、IANA 时区、算术表达式，以及示例形式的组合任务。
+## 配置 API
 
-| 输入 | 工具调用 |
+### 千问 DashScope
+
+如果已在系统环境变量中设置 `LLM_API_KEY`，重新打开 PowerShell 并启动项目即可。项目模板已经给出了 DashScope 的兼容接口和 `qwen3.8-flash` 模型。需要覆盖接口或模型时，可以设置 `LLM_BASE_URL` 和 `LLM_MODEL`。
+
+也可以使用项目根目录的 `.env`。首次配置时复制模板，再在本机编辑。
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+```
+
+在 `.env` 中设置下列项目，把 `YOUR_DASHSCOPE_API_KEY` 替换为百炼控制台中与接口地区对应的密钥。
+
+```dotenv
+AGENT_MODE=live
+LLM_API_KEY=YOUR_DASHSCOPE_API_KEY
+LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+LLM_MODEL=qwen3.8-flash
+PORT=8787
+```
+
+保存后重启 `app.py`，按终端提示打开网页。按上述配置，地址为 [本地应用](http://127.0.0.1:8787/)。顶栏显示「LLM 模式」后，发送一道计算题确认模型可用。实际密钥请保存在系统环境或本地 `.env` 中，`.env` 已由 `.gitignore` 排除。
+
+### OpenAI 及兼容服务
+
+使用 `OPENAI_API_KEY`、`OPENAI_BASE_URL` 和 `OPENAI_MODEL`。使用 OpenAI 官方接口时可省略地址，项目默认模型为 `gpt-5.4-mini`。自定义模型需支持 Chat Completions 和 Function Calling，地址填写服务的 API 基础路径，例如 `https://your-provider.example/v1`。
+
+同名系统环境变量优先于 `.env`。如果同时设置了 `OPENAI_API_KEY` 和 `LLM_API_KEY`，项目优先使用 `OPENAI_*` 配置。真实模式会向配置的服务发送当前问题、选中的历史和证据，以及本轮工具结果。 [LangChain ChatOpenAI 文档](https://docs.langchain.com/oss/python/integrations/chat/openai)
+
+## 使用网页
+
+1. 打开对话工作台，点击示例或直接输入问题。按 `Enter` 发送，按 `Shift + Enter` 换行。
+2. 时间查询和计算会显示工具调用次数。点击回复下方的调用按钮，或打开「工具调用记录」，查看按顺序执行的工具、参数和返回值。
+3. 在「回复策略」中选择「动态提示 + RAG」后，可以在 LLM 模式提问北辰差旅示例。有依据的回复会显示「引用来源」。选择「动态提示」可体验同样的上下文管理策略。
+4. 点击「新建对话」清空当前会话。收到历史省略提示时，可在当前问题里补上所需的早期信息。
+
+| 试问 | 可以看到 |
 | --- | --- |
-| 纽约现在几点？ | `get_current_time` 读取 `America/New_York` 的当前时间 |
+| 纽约现在几点？ | `get_current_time` 查询 `America/New_York` |
 | 计算 (128 + 72) * 1.15 | `calculate` 返回 `230` |
-| 查询伦敦当前的小时数（24 小时制），再乘以 3 并加上 7。 | 获取 `Europe/London` 的 `hour`，再将该整数代入算式 |
+| 查询伦敦当前的小时数（24 小时制），再乘以 3 并加上 7。 | 先查询 `Europe/London`，再把返回的 `hour` 交给计算器 |
+| 北辰差旅：普通员工在云港的住宿费每晚上限是多少？ | LLM + RAG 模式下查看 `560 元/晚` 及来源 `TRAVEL-01` |
 
-### 接入真实模型
-
-千问使用系统环境或 `.env` 中的 `LLM_API_KEY`。项目模板中的 `LLM_BASE_URL` 和 `LLM_MODEL` 指向 DashScope 的 Chat Completions 兼容地址和 `qwen3.8-flash`，可以用同名变量覆盖。其他 OpenAI 兼容服务也可以通过 `OPENAI_API_KEY`、`OPENAI_BASE_URL` 和 `OPENAI_MODEL` 配置。这组变量优先，OpenAI 官方接口的默认模型为 `gpt-5.4-mini`。真实模式会向配置的模型服务发送问题、选中的历史和证据及本轮工具结果。 [LangChain ChatOpenAI 文档](https://docs.langchain.com/oss/python/integrations/chat/openai)
-
-`AGENT_MODE=demo` 可强制本地演示，`AGENT_MODE=live` 要求已配置密钥。默认的 `auto` 根据是否存在密钥自动选择模式。
-
-### 动态提示与检索
+## 动态提示与检索
 
 网页提供 `动态提示` 和 `动态提示 + RAG` 两种模式。API 另有实验用的 `baseline`。动态模式按任务选择约束，按完整问答计算上下文预算，并尝试找回与当前问题相关的早期对话。`AGENT_CONTEXT_WINDOW` 和 `AGENT_MAX_OUTPUT_TOKENS` 默认分别为 `16384` 和 `768`。未知模型的分词采用保守的 UTF-8 字节估算，服务返回的 `input_tokens` 和 `output_tokens` 用于记录实际用量。
 
@@ -52,10 +85,13 @@ RAG 使用 `knowledge/beichen.json`，只在显式北辰差旅问题中检索生
 
 ## 接口与验证
 
-`GET /api/config` 返回模式、模型名称、工具清单和任务示例。`POST /api/chat` 接收如下 JSON，其中 `history` 可省略。
+`GET /api/config` 返回模式、模型名称、工具清单和任务示例。`POST /api/chat` 接收问题及可选的 `history`。在 PowerShell 直接验证接口时，把 `$agentUrl` 设为终端显示的本地地址。
 
-```json
-{"message": "查询伦敦当前的小时数（24 小时制），再乘以 3 并加上 7。", "history": []}
+```powershell
+$agentUrl = 'http://127.0.0.1:8000'
+Invoke-RestMethod -Uri "$agentUrl/api/config"
+$json = @{ message = '计算 (128 + 72) * 1.15'; strategy = 'dynamic'; history = @() } | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Method Post -Uri "$agentUrl/api/chat" -ContentType 'application/json; charset=utf-8' -Body ([System.Text.Encoding]::UTF8.GetBytes($json))
 ```
 
 `strategy` 可选 `baseline`、`dynamic` 或 `rag`，默认 `rag`。成功响应包含 `answer`、`steps`、`mode`、`citations` 和 `diagnostics`。每条 `steps` 记录包含 `name`、`arguments`、`result` 和 `status`。诊断包含实际调用次数、服务返回的 Token 用量、选中来源、历史压缩数量和结果类型。接口错误返回 `error`，本轮执行中的错误也返回 `steps` 和 `diagnostics`。
@@ -72,3 +108,12 @@ RAG 使用 `knowledge/beichen.json`，只在显式北辰差旅问题中检索生
 .\.venv\Scripts\python.exe -B api_experiments.py --mode mock --output mock-results.json
 .\.venv\Scripts\python.exe -B api_experiments.py --mode live --context-window 4096 --reserved-output 512 --output live-results.json
 ```
+
+## 常见问题
+
+| 现象 | 如何检查 |
+| --- | --- |
+| 网页显示「演示模式」 | 确认 `AGENT_MODE` 和密钥所用变量名。修改系统环境变量后重新打开终端，再启动项目 |
+| 模型服务提示鉴权失败或模型不可用 | 确认密钥、接口地区和模型权限对应。若同时配置两组密钥，检查优先使用的 `OPENAI_*` 配置 |
+| 浏览器无法打开网页 | 确认终端里的服务仍在运行，并按实际端口访问。默认是 `8000`，复制模板后通常是 `8787` |
+| RAG 回复资料不足 | 检查是否使用 LLM 模式和「动态提示 + RAG」，并在问题中写明「北辰差旅」和适用城市 |
