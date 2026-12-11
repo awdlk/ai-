@@ -1,6 +1,9 @@
+# 排除本地和环境专用配置，显式保留可公开的占位模板。
 .env
 .env.*
 !.env.example
+
+# 虚拟环境及 Python 缓存由本机生成，保留依赖清单即可复现。
 .venv/
 __pycache__/
 *.py[cod]

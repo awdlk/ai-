@@ -1,8 +1,13 @@
+# Flask 提供本地网页和 JSON 接口。LangChain 与 OpenAI SDK 负责兼容模型协议和工具绑定。
 Flask>=3.1,<4
 langchain-core>=1.2,<2
 langchain-openai>=1.1,<2
 openai>=2,<4
+
+# Pydantic 校验工具参数，dotenv 读取本地配置，tiktoken 用于准备上下文预算。
 pydantic>=2.7.4,<3
 python-dotenv>=1.1,<2
 tiktoken>=0.8,<1
+
+# 在缺少系统 IANA 时区库的平台上为 Python zoneinfo 提供时区数据。
 tzdata>=2025.2

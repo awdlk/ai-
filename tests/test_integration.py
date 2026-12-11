@@ -12,6 +12,7 @@ from app import create_app
 
 
 def tool_call(call_id, name, arguments):
+    # 允许原始字符串作为参数，以便重现上游输出未闭合 JSON 的情况。
     return {
         "role": "assistant",
         "content": None,
@@ -32,6 +33,7 @@ def answer(content):
 
 class MockCompletions(HTTPServer):
     def __init__(self, replies):
+        # 系统分配端口。响应脚本按请求顺序消费，实际收到的 HTTP 请求留下来做断言。
         super().__init__(("127.0.0.1", 0), CompletionHandler)
         self.replies = iter(replies)
         self.requests = []
@@ -43,6 +45,7 @@ class CompletionHandler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             self.server.requests.append({"path": self.path, "body": body})
             reply = next(self.server.replies)
+            # 可调用的响应支持从上一轮工具结果派生下一轮工具参数。
             message = reply(body) if callable(reply) else reply
             payload = {
                 "id": "chatcmpl-local-test",
@@ -71,15 +74,18 @@ class CompletionHandler(BaseHTTPRequestHandler):
 
 
 def last_tool(request_body):
+    # 工具消息的 content 在接口传输层是字符串，测试时解开后才能检验字段及类型。
     return json.loads(request_body["messages"][-1]["content"])
 
 
 class IntegrationTests(unittest.TestCase):
     def chat(self, replies, message, history=None):
+        # 应用路由用 Flask 测试客户端调用，模型 SDK 则经过真实 HTTP 请求访问本机模拟服务。
         with MockCompletions(replies) as mock:
             server_thread = threading.Thread(target=mock.serve_forever, daemon=True)
             server_thread.start()
             try:
+                # 每个测试临时覆盖配置，确保环境里已有云端密钥时也只请求回环端点。
                 with patch.dict(os.environ, {
                     "AGENT_MODE": "live",
                     "OPENAI_API_KEY": "test-credential",
@@ -101,6 +107,7 @@ class IntegrationTests(unittest.TestCase):
         return response, mock.requests
 
     def test_drives_calculator_from_time_tool_result(self):
+        # 两个模型回合依次读取前一工具的返回值，测试链式任务依赖真实观察值。
         def request_calculator(body):
             hour = last_tool(body)["hour"]
             return tool_call("call_calculate", "calculate", {"expression": f"{hour} * 60"})
@@ -117,6 +124,7 @@ class IntegrationTests(unittest.TestCase):
             {"role": "assistant", "content": "好的。"},
         ])
 
+        # 同时校验 SDK 请求、声明的参数契约、工具标识和最终用户可见轨迹。
         self.assertEqual(response.status_code, 200, response.get_json())
         self.assertEqual([request["path"] for request in requests], ["/v1/chat/completions"] * 3)
         first, second, final = [request["body"] for request in requests]
@@ -144,6 +152,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(result["steps"][1]["arguments"], {"expression": f"{time_result['hour']} * 60"})
 
     def test_returns_malformed_arguments_to_model_for_repair(self):
+        # 保留错误调用的 ID 回传错误，模型可以在下一轮提交新的有效调用。
         response, requests = self.chat([
             tool_call("call_bad", "calculate", '{"expression":'),
             tool_call("call_repaired", "calculate", {"expression": "19 * 7"}),
@@ -160,6 +169,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(last_tool(requests[2]["body"])["result"], "133")
 
     def test_bounds_tool_calls_and_returns_completed_steps(self):
+        # 第九个工具请求不能执行。响应仍保留前八个已完成步骤，便于用户核查。
         replies = [tool_call(f"call_{index}", "calculate", {"expression": "1 + 1"})
                    for index in range(MAX_TOOL_CALLS + 1)]
         response, requests = self.chat(replies, "计算几个数。")

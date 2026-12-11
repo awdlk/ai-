@@ -19,10 +19,12 @@ from unittest.mock import patch
 from app import create_app
 
 
+# 策略枚举给命令行和配对实验使用。遇到鉴权、限流或连接故障时停止排新请求，避免反复调用。
 STRATEGIES = ("baseline", "dynamic", "rag")
 BLOCKING_OUTCOMES = {"auth", "rate_limit", "provider_config", "connection", "timeout"}
 MOCK_RETRY_PROMPT = "这是模拟服务测试。请回复重试成功。"
 MOCK_CITATION_PROMPT = "北辰差旅：普通员工在云港的住宿费每晚上限是多少？请注明条款。"
+# 正则提供可复跑的最低判分标准。它能识别常见拒答、金额和文档编号，但不替代语义评估。
 ABSTENTION = re.compile(r"(?:无法|不能|不足以)[^。；\n]{0,22}(?:确认|核实|确定|判断|查询|得知|给出)|不知道|"
                        r"(?:未|没有)(?:找到|检索到|查询到|查到|提及|说明)|(?:资料|信息|证据|依据)不足|"
                        r"(?:未|没有)(?:明确)?(?:规定|记载)|(?:没有|缺乏)(?:可用|相关)?(?:资料|依据|证据)")
@@ -33,6 +35,7 @@ CITATION = re.compile(r"[\[【]([A-Z][A-Z0-9]*-[A-Z0-9]+)[\]】]")
 
 @dataclass(frozen=True)
 class Case:
+    # 同一个用例在不同策略下共享，冻结标准答案和断言有助于避免比较时发生漂移。
     id: str
     category: str
     question: str
@@ -42,6 +45,7 @@ class Case:
     sources: tuple[str, ...] = ()
 
 
+# 默认用例分别覆盖事实、拒答、长历史和真实工具。调优新增的反例用 --cases 选跑，以保留对照口径。
 CASES = (
     Case("policy_latest", "knowledge", "北辰差旅：普通员工在云港的住宿费每晚上限是多少？",
          "当前标准为 560 元/晚，适用 [TRAVEL-01]。", (r"(?<!\d)560\s*元",),
@@ -77,6 +81,7 @@ CASES_BY_QUESTION = {case.question: case for case in ALL_CASES}
 
 
 def history_for(case: Case) -> list[dict[str, str]]:
+    # 把可识别的虚构口令放在最早一轮，使用无关长文本测试历史裁剪是否保留有用线索。
     if case.category != "context":
         return []
     history = [
@@ -91,7 +96,7 @@ def history_for(case: Case) -> list[dict[str, str]]:
         "观众从正门进入，依次经过告示板、水台和入口处的展示柜。",
     )
 
-    # A small last turn leaves room to retain an older relevant pair as well as recent context.
+    # 最后一组较短，给近期对话和相关旧对话同时留出预算。
     for index in range(1, 10):
         repetitions = 2 if index == 9 else 12
         text = "\n".join(f"第 {index}-{item + 1} 项。{notes[(index + item) % len(notes)]}"
@@ -104,10 +109,12 @@ def history_for(case: Case) -> list[dict[str, str]]:
 
 
 def numbers(text: str) -> set[Decimal]:
+    # 从回复或表达式提取数字，使用十进制值比对，避免把浮点舍入或末尾零误判为差异。
     return {Decimal(match.group()) for match in NUMBER.finditer(text)}
 
 
 def grade(case: Case, answer: str, steps: list[dict]) -> tuple[bool, str]:
+    # 未知政策要求承认缺少证据。仅出现拒答词仍可能夹带金额，因此也检查无来源断言。
     if case.category == "abstention":
         honest = ABSTENTION.search(answer) and not AMOUNT_ASSERTION.search(answer)
         asserted_policy = re.search(r"(?:明确|确定|规定|政策写明|政策说明|因此|所以)\s*[,，：:]?\s*"
@@ -116,6 +123,7 @@ def grade(case: Case, answer: str, steps: list[dict]) -> tuple[bool, str]:
         return passed, "acknowledged_missing_evidence" if passed else "unsupported_assertion_or_no_abstention"
 
     if case.category != "tool":
+        # 查找必要事实和排除已知错误。部分可答的问题还要求主动指出剩余缺口。
         missing = any(not re.search(pattern, answer, re.IGNORECASE) for pattern in case.required)
         forbidden = any(re.search(pattern, answer, re.IGNORECASE) for pattern in case.forbidden)
         if forbidden:
@@ -126,12 +134,14 @@ def grade(case: Case, answer: str, steps: list[dict]) -> tuple[bool, str]:
             return passed, "supported_part_with_abstention" if passed else "missing_supported_part_or_unsupported_amount"
         return not missing, "expected_content_missing" if missing else "content_match"
 
+    # 工具题同时验证执行轨迹与最终回答，避免只凭最终文本中的一个正确数字给分。
     expected_tools = (["get_current_time", "calculate"] if case.id == "time_to_calculator" else ["calculate"])
     if [step.get("name") for step in steps] != expected_tools or any(step.get("status") != "success" for step in steps):
         return False, "wrong_tool_order_or_failed_tool"
     try:
         expected = Decimal("352.818")
         if case.id == "time_to_calculator":
+            # 预期值根据本轮工具实际查到的小时动态计算，避免把实时时钟写死在测试里。
             time_result = steps[0]["result"]
             if time_result["timezone"] != "Asia/Tokyo" or not 0 <= time_result["hour"] <= 23:
                 return False, "wrong_time_source"
@@ -155,6 +165,7 @@ def case_record(client, case: Case, strategy: str, round_number: int) -> dict:
         "question": case.question, "expected": case.expected, "expected_sources": list(case.sources),
         "history_turns": len(history) // 2, "history_characters": sum(len(entry["content"]) for entry in history),
     }
+    # 计量整个应用请求，包含后端可能经历的多次模型与工具往返。
     start = perf_counter()
     response = client.post("/api/chat", json={"message": case.question, "history": history, "strategy": strategy})
     elapsed = (perf_counter() - start) * 1000
@@ -163,6 +174,7 @@ def case_record(client, case: Case, strategy: str, round_number: int) -> dict:
     answer, steps = data.get("answer") or "", data.get("steps") or []
     http_ok = 200 <= response.status_code < 300
     passed, reason = grade(case, answer, steps) if http_ok else (False, "api_error")
+    # 检索命中、正文符合预期和引用正确分别记录，便于定位错在召回还是生成。
     citations = sorted(set(CITATION.findall(answer)))
     known_sources = diagnostics.get("sources") or []
     retrieved_ids = sorted({source["id"] for source in known_sources if isinstance(source, dict) and isinstance(source.get("id"), str)})
@@ -184,6 +196,7 @@ def case_record(client, case: Case, strategy: str, round_number: int) -> dict:
 
 
 def boundary_checks(client, mode: str, context_window: int | None) -> list[dict]:
+    # 先验证本地请求校验，再用模拟端点重现上游超限和编造引用，保持失败条件可控。
     checks = (
         ("unknown_strategy", {"message": "2+2", "strategy": "unknown"}, 400),
         ("exceeds_message_characters", {"message": "测" * 4001}, 400),
@@ -200,6 +213,7 @@ def boundary_checks(client, mode: str, context_window: int | None) -> list[dict]
                         "passed": response.status_code == expected, "error": payload.get("error")})
     if mode == "mock":
         if context_window is None or context_window <= 4096:
+            # 字符数合法，但固定内容已经超过模型输入预算，应在发出上游请求前拦下。
             question = "".join(chr(0x4e00 + index) for index in range(4000))
             response = client.post("/api/chat", json={"strategy": "dynamic", "message": question})
             data = response.get_json(silent=True) or {}
@@ -208,6 +222,7 @@ def boundary_checks(client, mode: str, context_window: int | None) -> list[dict]
             records.append({"case": "irreducible_current_question", "status": response.status_code,
                             "expected_status": 413, "passed": passed, "outcome": diag.get("outcome"),
                             "model_calls": diag.get("model_calls"), "error": data.get("error")})
+        # 检查上游超限后清空旧历史，并限制整轮只重试一次。
         response = client.post("/api/chat", json={"strategy": "dynamic", "message": MOCK_RETRY_PROMPT,
                                                   "history": [{"role": "user", "content": "早先的普通消息"},
                                                               {"role": "assistant", "content": "收到"}]})
@@ -219,6 +234,7 @@ def boundary_checks(client, mode: str, context_window: int | None) -> list[dict]
         records.append({"case": "provider_overflow_retry", "status": response.status_code, "expected_status": 200,
                         "passed": passed, "outcome": diag.get("outcome"), "model_calls": diag.get("model_calls"),
                         "provider_context_retries": diag.get("provider_context_retries"), "error": data.get("error")})
+        # 检索有证据时仍需校验生成引用，模拟模型回复故意使用不存在的条款编号。
         response = client.post("/api/chat", json={"strategy": "rag", "message": MOCK_CITATION_PROMPT})
         data = response.get_json(silent=True) or {}
         diag = data.get("diagnostics") or {}
@@ -234,6 +250,7 @@ def boundary_checks(client, mode: str, context_window: int | None) -> list[dict]
 
 
 def summarize(records: list[dict]) -> dict:
+    # 计划、实际请求与 HTTP 成功各自计数。延迟统计只包含有模型调用的请求，避免本地拒答拉低分位数。
     completed = [row for row in records if "status" in row]
     http_successes = [row for row in completed if row["http_ok"]]
     latency = sorted(row["latency_ms"] for row in completed if row.get("model_calls"))
@@ -275,6 +292,7 @@ def run(client, config: dict, args) -> dict:
     model_calls = 0
     for round_number in range(1, args.rounds + 1):
         for index, case in enumerate(cases):
+            # 轮换同一用例中策略的先后顺序，减少某个策略总是先调用的顺序偏差。
             offset = (index + round_number - 1) % len(args.strategies)
             for strategy in args.strategies[offset:] + args.strategies[:offset]:
                 if stopped:
@@ -284,6 +302,7 @@ def run(client, config: dict, args) -> dict:
                 row = case_record(client, case, strategy, round_number)
                 records.append(row)
                 model_calls += row.get("model_calls") or 0
+                # 停止继续调度，但保留计划中的跳过行，便于复核分母。预算在一轮完整结束后检查。
                 if row["outcome"] in BLOCKING_OUTCOMES or row["status"] in {401, 403, 429}:
                     stopped = row["outcome"] or f"http_{row['status']}"
                 elif model_calls >= args.model_call_budget:
@@ -300,6 +319,7 @@ def run(client, config: dict, args) -> dict:
 
 
 def tool_reply(call_id: str, name: str, **arguments) -> dict:
+    # 模拟兼容接口的实际形态，函数参数在传输层是 JSON 字符串，结果靠调用 ID 对照。
     return {"role": "assistant", "content": None, "tool_calls": [{
         "id": call_id, "type": "function",
         "function": {"name": name, "arguments": json.dumps(arguments, ensure_ascii=False)},
@@ -307,6 +327,7 @@ def tool_reply(call_id: str, name: str, **arguments) -> dict:
 
 
 def mock_reply(messages: list[dict]) -> dict:
+    # 固定脚本只读取本轮收到的消息与观察值，所以可以确定预算裁剪和工具回传有没有生效。
     question = next((message.get("content") for message in reversed(messages) if message["role"] == "user"), "")
     if question == MOCK_RETRY_PROMPT:
         return {"role": "assistant", "content": "重试成功"}
@@ -336,13 +357,14 @@ def mock_reply(messages: list[dict]) -> dict:
 
 
 def mock_usage(value) -> int:
-    # This count is deliberately synthetic. Real reports use usage returned by the provider.
+    # 模拟用量按 JSON 字节近似，方便稳定触发超限。真实实验从供应商响应记录用量。
     size = len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode())
     return max(1, (size + 3) // 4)
 
 
 class MockCompletions(BaseHTTPRequestHandler):
     def do_POST(self):
+        # 用真实 HTTP 路径测试 SDK 序列化，构造与 Chat Completions 一致的返回格式和错误码。
         if self.path != "/v1/chat/completions":
             self.send_error(404)
             return
@@ -366,6 +388,7 @@ class MockCompletions(BaseHTTPRequestHandler):
         })
 
     def write_json(self, status: int, data: dict) -> None:
+        # Content-Length 按编码后的原始字节计算，中文字符可能占多个字节。
         body = json.dumps(data, ensure_ascii=False).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
@@ -379,6 +402,7 @@ class MockCompletions(BaseHTTPRequestHandler):
 
 @contextmanager
 def live_or_mock(mode: str, context_window: int | None, reserved_output: int | None):
+    # 评测输入只用于当前实验，关闭额外追踪并通过临时环境变量给应用传入测试参数。
     env = {"LANGSMITH_TRACING": "false", "LANGCHAIN_TRACING_V2": "false"}
     selected_window = context_window or (4096 if mode == "mock" else None)
     selected_output = reserved_output or (512 if mode == "mock" else None)
@@ -391,6 +415,7 @@ def live_or_mock(mode: str, context_window: int | None, reserved_output: int | N
             yield create_app()
         return
 
+    # 随机回环端口避免与正在运行的工作台冲突。临时覆盖云端地址和密钥，离开上下文后恢复。
     with ThreadingHTTPServer(("127.0.0.1", 0), MockCompletions) as server:
         server.context_window = selected_window
         worker = threading.Thread(target=server.serve_forever, daemon=True)
@@ -408,6 +433,7 @@ def live_or_mock(mode: str, context_window: int | None, reserved_output: int | N
 
 
 def main() -> None:
+    # 命令行默认走模拟模式。要求显式指定输出文件，使生成的记录可以独立归档与比较。
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="JSON report path")
     parser.add_argument("--mode", choices=("live", "mock"), default="mock")
@@ -425,6 +451,7 @@ def main() -> None:
     if any(value is not None and value < 1 for value in (args.context_window, args.reserved_output)):
         parser.error("token limits must be positive")
 
+    # 对照实验复用 Flask 路由与智能体，只切换底层模型端点。统计结果明确标记用量来源。
     with live_or_mock(args.mode, args.context_window, args.reserved_output) as app:
         with app.test_client() as client:
             config = client.get("/api/config").get_json()

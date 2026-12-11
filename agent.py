@@ -14,6 +14,7 @@ from context_budget import ContextBudget, ContextLimitError
 from prompting import DEFAULT_STRATEGY, NO_EVIDENCE, build_prompt
 from retrieval import KnowledgeBase
 
+# 基础提示约定工具、数据来源和依赖顺序，具体请求可在其上叠加任务策略。
 SYSTEM_PROMPT = """你是一个中文对话助手。结合对话上下文回答问题，优先使用用户的语言。
 当前日期、时间和时区信息由 get_current_time 查询，计算表达式由 calculate 执行。
 把城市转换为 IANA 时区（北京用 Asia/Shanghai），地点不明确时向用户确认。
@@ -28,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 
 class AgentError(Exception):
+    # 错误也携带当时的工具轨迹和诊断，让 Flask 可以沿用同一种响应结构。
     def __init__(self, message: str, steps: list[dict], diagnostics: dict, outcome: str, status_code: int = 502):
         super().__init__(message)
         self.steps = steps.copy()
@@ -37,9 +39,11 @@ class AgentError(Exception):
 
 class ReActAgent:
     def __init__(self, model, tools: Sequence[BaseTool], budget: ContextBudget, knowledge: KnowledgeBase):
+        # 绑定与执行共用同一工具注册表，名称冲突在启动期发现。
         self.tools = {tool.name: tool for tool in tools}
         if len(self.tools) != len(tools):
             raise ValueError("工具名称必须唯一。")
+        # 分别构建完整工具、无工具和仅计算器的绑定，以便按任务缩小工具范围。
         self.model = model.bind_tools(list(self.tools.values()))
         self.model_without_tools = model
         self.model_calculator = model.bind_tools([self.tools["calculate"]]) if "calculate" in self.tools else model
@@ -47,17 +51,20 @@ class ReActAgent:
         self.knowledge = knowledge
 
     def run(self, message: str, history: Sequence[BaseMessage] = (), *, strategy: str = DEFAULT_STRATEGY) -> dict:
+        # 每个请求单独保留用户可见的轨迹和送回模型的消息，避免串到其他会话。
         plan = build_prompt(SYSTEM_PROMPT, message, strategy, self.knowledge)
         system, question = SystemMessage(content=plan.text), HumanMessage(content=message)
         steps = []
         observations = []
         model = self.model
         enabled_tools = self.tools.keys()
+        # 政策问答依赖授权资料，只有明确需要计算时才开放计算器。
         if plan.route == "knowledge":
             if plan.allow_calculation and "calculate" in self.tools:
                 model, enabled_tools = self.model_calculator, ("calculate",)
             else:
                 model, enabled_tools = self.model_without_tools, ()
+        # 模型用量起初为空，以区分供应商未报告和确实为零。
         diagnostics = {
             "strategy": strategy, "route": plan.route, "model_calls": 0,
             "usage_calls": 0, "input_tokens": None, "output_tokens": None,
@@ -65,12 +72,14 @@ class ReActAgent:
             "sources": [{"id": doc["id"], "title": doc["title"]} for doc in plan.documents],
             "enabled_tools": list(enabled_tools),
         }
+        # 缺少授权证据时由服务直接给出答复，避免无依据生成和不必要的上游调用。
         if plan.grounded and not plan.documents:
             diagnostics["outcome"] = "insufficient_evidence"
             return {"answer": NO_EVIDENCE, "steps": steps, "citations": [], "diagnostics": diagnostics}
 
         active_history = history
         while True:
+            # 工具结果会逐轮增长，发送下一批消息前要重新计算预算。
             try:
                 messages, budget_stats = self.budget.plan(system, active_history, question, observations,
                                                          trim_history=strategy != "baseline")
@@ -79,10 +88,11 @@ class ReActAgent:
                 if strategy != "baseline":
                     record_budget(diagnostics, budget_stats, len(history) // 2)
                     raise AgentError(str(exc), steps, diagnostics, "context_budget", 413) from exc
-                # The experimental baseline sends the original turns for comparison.
+                # 对照组保留原始历史，供实验对比使用。
                 messages = [system, *active_history, question, *observations]
             record_budget(diagnostics, budget_stats, len(history) // 2)
             diagnostics["model_calls"] += 1
+            # 按常见失败类型映射状态码和可操作的错误信息，避免原样回传上游异常详情。
             try:
                 response = model.invoke(messages)
             except APITimeoutError as exc:
@@ -98,6 +108,7 @@ class ReActAgent:
             except APIStatusError as exc:
                 diagnostics["provider_status"] = exc.status_code
                 if is_provider_context_error(exc):
+                    # 只对仍带历史的优化路径重试一次，本轮问题和工具观察完整保留。
                     if strategy != "baseline" and budget_stats["kept_history_turns"] and not diagnostics["provider_context_retries"]:
                         active_history = ()
                         diagnostics["provider_context_retries"] = 1
@@ -114,6 +125,7 @@ class ReActAgent:
             if not isinstance(response, AIMessage):
                 raise AgentError("模型返回了无法识别的消息。", steps, diagnostics, "model_protocol")
 
+            # 一次用户请求可触发多个模型轮次，供应商实际报告的用量按轮累加。
             if response.usage_metadata:
                 diagnostics["usage_calls"] += 1
                 for key in ("input_tokens", "output_tokens"):
@@ -122,9 +134,11 @@ class ReActAgent:
             if response.response_metadata.get("finish_reason") == "length":
                 raise AgentError("模型响应已达到输出上限，请分步提问。", steps, diagnostics, "model_output_limit")
 
+            # 参数无效的请求也要考虑，模型可能需要明确的错误结果才能修复参数。
             calls = [(call, False) for call in response.tool_calls]
             calls.extend((call, True) for call in response.invalid_tool_calls)
             if not calls:
+                # 模型结束工具链时才提取文本，并按该请求的提示计划校验引用与证据来源。
                 answer = response.text.strip()
                 if not answer:
                     raise AgentError("模型未返回可显示的答案，请重试。", steps, diagnostics, "model_protocol")
@@ -132,6 +146,7 @@ class ReActAgent:
                 diagnostics["outcome"] = outcome
                 return {"answer": answer, "steps": steps, "citations": citations, "diagnostics": diagnostics}
 
+            # 先检查整批调用数与 ID，再执行任何一步，避免协议异常时只做了半批步骤。
             if len(steps) + len(calls) > MAX_TOOL_CALLS:
                 raise AgentError(f"本轮已达到 {MAX_TOOL_CALLS} 次工具调用的上限，请缩小问题范围。",
                                  steps, diagnostics, "tool_limit")
@@ -140,7 +155,7 @@ class ReActAgent:
             if not all(call_ids) or len(set(call_ids)) != len(call_ids):
                 raise AgentError("模型返回的工具调用缺少有效标识。", steps, diagnostics, "model_protocol")
 
-            # LangChain separates valid and invalid calls. Restore the provider's order for the trace.
+            # LangChain 分开解析有效与无效调用，按供应商原顺序还原展示和执行。
             raw_calls = response.additional_kwargs.get("tool_calls") or []
             positions = {call.get("id"): index for index, call in enumerate(raw_calls)}
             calls.sort(key=lambda item: positions.get(item[0]["id"], len(positions)))
@@ -151,6 +166,7 @@ class ReActAgent:
                 result, status = (self.execute(name, arguments, malformed) if name in enabled_tools
                                   else ({"error": "当前问题未启用该工具。"}, "error"))
                 steps.append({"name": name, "arguments": arguments, "result": result, "status": status})
+                # 工具结果用 ID 关联到原调用，下一轮可据此进行后续计算或纠正参数。
                 observations.append(ToolMessage(
                     content=json.dumps(result, ensure_ascii=False, allow_nan=False),
                     tool_call_id=call["id"],
@@ -159,6 +175,7 @@ class ReActAgent:
                 ))
 
     def execute(self, name: str, arguments: dict, malformed: bool) -> tuple[dict, str]:
+        # 参数无法解析时不进入工具。有效 JSON 也需要在调用时通过 Pydantic 校验。
         if malformed:
             return {"error": "工具参数需要是有效的 JSON 对象。"}, "error"
         if name not in self.tools:
@@ -172,9 +189,11 @@ class ReActAgent:
         except (ToolException, ValueError) as exc:
             return {"error": str(exc)}, "error"
         except Exception as exc:
+            # 未预期异常仅记录工具和异常类型，对外返回可读的失败提示。
             logger.warning("Tool %s failed (%s)", name, type(exc).__name__)
             return {"error": "工具执行失败，请检查输入后重试。"}, "error"
 
+        # 统一为对象并验证可序列化，再把同一结果交给 API 和模型。
         result = value if isinstance(value, dict) else {"value": value}
         try:
             json.dumps(result, allow_nan=False)
@@ -184,12 +203,14 @@ class ReActAgent:
 
 
 def record_budget(diagnostics: dict, stats: dict, total_turns: int) -> None:
+    # 以外部提交的原始轮数为基准，重试清空历史后仍能正确展示此次省略量。
     diagnostics["history_dropped"] = total_turns - stats["kept_history_turns"]
     diagnostics["estimated_input_tokens"] = stats["estimated_input_tokens"]
     diagnostics["context"] = stats
 
 
 def is_provider_context_error(error: APIStatusError) -> bool:
+    # 用状态码缩小范围，再匹配约定的错误代码与兼容服务常用措辞。
     if error.status_code not in (400, 413, 422):
         return False
     message = str(error.message).lower()

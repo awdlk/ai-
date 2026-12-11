@@ -1,5 +1,6 @@
 "use strict";
 
+// DOM 引用集中保存，渲染函数复用它们，HTML 的 ID 因此也是脚本的绑定约定。
 const byId = (id) => document.getElementById(id);
 const ui = {
   chat: document.querySelector(".chat"),
@@ -30,8 +31,10 @@ const ui = {
   traceBody: byId("trace-body"),
 };
 
+// 阈值与 CSS 保持一致，只有面板以抽屉显示时才需要模态行为和焦点管理。
 const drawerLayout = window.matchMedia("(max-width: 1100px)");
 const toolGlyphs = { get_current_time: "clock", calculate: "calc" };
+// 当前会话存放在页面内存中。每轮与查看中的轨迹分别记录，方便回看早先的工具调用。
 const state = {
   config: null,
   turns: [],
@@ -40,6 +43,7 @@ const state = {
   restoreFocus: null,
 };
 
+// 所有动态内容先作为文本写入，避免把用户输入、模型回答或工具返回值当成 HTML 执行。
 function element(tag, className, content) {
   const node = document.createElement(tag);
   node.className = className;
@@ -47,12 +51,14 @@ function element(tag, className, content) {
   return node;
 }
 
+// 图标仅补充视觉含义，控件本身已有可读名称，屏幕阅读器可以忽略图标。
 function glyph(name) {
   const icon = element("span", "glyph glyph-" + name);
   icon.setAttribute("aria-hidden", "true");
   return icon;
 }
 
+// 已知工具使用特定图标，新注册的工具仍可用通用图标展示。
 function toolIcon(name, small = false) {
   const icon = element("span", "tool-icon" + (small ? " tool-icon-small" : ""));
   icon.dataset.tool = name;
@@ -60,6 +66,7 @@ function toolIcon(name, small = false) {
   return icon;
 }
 
+// 使用与静态页面一致的四块图形结构，让 CSS 可复用同一种标记。
 function agentMark() {
   const node = element("span", "agent-mark");
   node.setAttribute("aria-hidden", "true");
@@ -67,6 +74,7 @@ function agentMark() {
   return node;
 }
 
+// 文案给用户读，数据属性给样式读，状态无需依赖颜色才能辨认。
 function mode(modeName, modelName) {
   const labels = { demo: "演示模式", live: "LLM 模式", error: "服务未连接", loading: "连接中" };
   ui.mode.dataset.mode = modeName;
@@ -77,6 +85,7 @@ function mode(modeName, modelName) {
 
 function renderConfig(config) {
   mode(config.mode, config.model);
+  // 网页只展示面向交互的两种策略。名称和默认值来自后端，基线策略仅在 API 使用。
   const options = [];
   for (const name of ["dynamic", "rag"]) {
     const label = config.strategies?.[name];
@@ -91,6 +100,7 @@ function renderConfig(config) {
     ui.strategy.value = config.default_strategy;
   }
 
+  // 重新加载配置时替换旧节点，避免重复出现工具和示例。
   ui.tools.replaceChildren();
   for (const tool of config.tools) {
     const details = element("details", "sidebar-tool");
@@ -100,6 +110,7 @@ function renderConfig(config) {
     ui.tools.append(details);
   }
 
+  // 示例卡片复用普通提交流程，适用同样的会话历史和发送限制。
   ui.examples.replaceChildren();
   for (const example of config.examples) {
     const card = element("button", "example-card");
@@ -116,17 +127,20 @@ function renderConfig(config) {
   }
 }
 
+// 启用条件集中在这里，首次加载、错误重试和请求结束的控件状态保持一致。
 function setComposerState() {
   ui.send.disabled = !state.config || Boolean(state.request) || !ui.textarea.value.trim();
   ui.strategy.disabled = !state.config || Boolean(state.request);
 }
 
+// 先恢复自然高度再测量，输入减少时也能收缩，高度上限给消息区保留空间。
 function resizeComposer() {
   ui.textarea.style.height = "auto";
   ui.textarea.style.height = Math.min(ui.textarea.scrollHeight, 168) + "px";
   setComposerState();
 }
 
+// 同源配置接口决定能否开始对话。重连请求读取新配置，避免使用旧模式或工具列表。
 async function loadConfig() {
   mode("loading");
   ui.connectionError.hidden = true;
@@ -145,6 +159,7 @@ async function loadConfig() {
   setComposerState();
 }
 
+// 滚动消息容器，输入区和页头继续可见。
 function scrollToNewest() {
   ui.chatScroll.scrollTop = ui.chatScroll.scrollHeight;
 }
@@ -157,6 +172,7 @@ function messageNode(role, text, status) {
   const content = element("div", "message-content");
   const heading = element("h3", "message-heading", role === "assistant" ? "智能体" : "你");
   const body = element("p", "message-text");
+  // 仅将成功回复中的简单加粗标记转换为 strong 节点，其余内容保持文本。
   if (role === "assistant" && status === "success") {
     for (const segment of text.split(/(\*\*[^*\n]+\*\*)/u)) {
       body.append(segment.startsWith("**") && segment.endsWith("**") && segment.length > 4
@@ -171,6 +187,7 @@ function messageNode(role, text, status) {
   return { node, content };
 }
 
+// 只在有引用或发生历史裁剪时显示补充信息，普通回复不需要空板块。
 function renderReplyContext(container, turn) {
   if (!turn.sources.length && !turn.historyDropped) return;
   const context = element("div", "reply-context");
@@ -189,6 +206,7 @@ function renderReplyContext(container, turn) {
   container.append(context);
 }
 
+// 根据会话状态重建消息区，空会话回到示例页，每轮统一渲染一问一答。
 function renderConversation() {
   const hasTurns = state.turns.length > 0;
   ui.conversation.hidden = !hasTurns;
@@ -201,6 +219,7 @@ function renderConversation() {
     ui.conversation.append(question.node);
     const reply = messageNode("assistant", turn.answer, turn.status);
     if (turn.status === "success") renderReplyContext(reply.content, turn);
+    // 有步骤才提供回看入口。仅末轮失败可重试，保留后续历史的既定顺序。
     if (turn.status !== "loading") {
       const actions = element("div", "message-actions");
       if (turn.steps.length > 0) {
@@ -228,6 +247,7 @@ function renderConversation() {
   }
 }
 
+// 更新选中轮次和可访问的按下状态，聊天按钮与右侧轨迹面板保持对应。
 function selectTurn(turn) {
   state.selectedTurn = turn;
   for (const button of ui.conversation.querySelectorAll("[data-turn]")) {
@@ -236,6 +256,7 @@ function selectTurn(turn) {
   renderTrace();
 }
 
+// 多种空状态共用一套容器，传入不同文案区分等待、处理中和没有工具调用。
 function emptyTrace(title, description) {
   const card = element("div", "trace-empty");
   const illustration = element("div", "trace-illustration");
@@ -245,6 +266,7 @@ function emptyTrace(title, description) {
   return card;
 }
 
+// 按执行顺序展示工具轨迹。友好名称来自注册表，原始工具名便于对照 API。
 function renderStep(step, index) {
   const tool = state.config?.tools.find(({ name }) => name === step.name);
   const item = element("li", "trace-step");
@@ -257,6 +279,7 @@ function renderStep(step, index) {
   statusLabel.dataset.status = step.status;
   summary.append(toolIcon(step.name), label, statusLabel, glyph("chevron"));
   const data = element("div", "step-data");
+  // 缩进后的 JSON 便于逐字段对照调用参数和返回值，原始内容仍按文本展示。
   data.append(
     element("h3", "", "调用参数"),
     element("pre", "", JSON.stringify(step.arguments, null, 2)),
@@ -268,6 +291,7 @@ function renderStep(step, index) {
   return item;
 }
 
+// 每次都从选中轮次生成面板，防止空记录或加载状态下残留上一轮的步骤。
 function renderTrace() {
   ui.traceBody.replaceChildren();
   const turn = state.selectedTurn;
@@ -294,6 +318,7 @@ function renderTrace() {
   ui.traceBody.append(question, list);
 }
 
+// 抽屉打开时把背景移出交互范围。宽屏面板常驻，因此不需要声明为对话框。
 function setDrawer(open) {
   const active = open && drawerLayout.matches;
   ui.tracePanel.dataset.open = String(active);
@@ -317,6 +342,7 @@ function setDrawer(open) {
   }
 }
 
+// 记录打开抽屉的控件，关闭后回到同一个位置继续键盘操作。
 function openTrace(trigger) {
   if (!drawerLayout.matches) return;
   state.restoreFocus = trigger;
@@ -328,6 +354,7 @@ function closeTrace(restoreFocus = true) {
   if (restoreFocus && ui.tracePanel.dataset.open === "true") {
     ui.chat.inert = false;
     ui.sidebar.inert = false;
+    // 消息重新渲染后原控件可能已经移除，此时把焦点交回顶栏入口。
     const trigger = state.restoreFocus?.isConnected ? state.restoreFocus : ui.traceToggle;
     trigger.focus();
   }
@@ -335,6 +362,7 @@ function closeTrace(restoreFocus = true) {
   state.restoreFocus = null;
 }
 
+// 只取当前轮之前最近十组成功问答，保持角色交替并配合服务端消息长度约束。
 function historyFor(turn) {
   return state.turns.slice(0, state.turns.indexOf(turn))
     .filter(({ status }) => status === "success")
@@ -345,6 +373,7 @@ function historyFor(turn) {
     ]);
 }
 
+// 有引用 ID 且能对应服务端的来源对象时才展示，避免把全部检索候选视为已引用。
 function citedSources({ citations, diagnostics }) {
   if (!Array.isArray(citations) || !Array.isArray(diagnostics?.sources)) return [];
   const sourcesById = new Map();
@@ -356,6 +385,7 @@ function citedSources({ citations, diagnostics }) {
   return [...new Set(citations)].filter((id) => sourcesById.has(id)).map((id) => sourcesById.get(id));
 }
 
+// 处理单轮请求。发送和重试共享状态迁移，避免重试再追加一组相同问答。
 async function runTurn(turn) {
   if (state.request || !state.config) return;
   const request = new AbortController();
@@ -383,7 +413,9 @@ async function runTurn(turn) {
       signal: request.signal,
     });
     const data = await response.json();
+    // 新建会话后旧请求可能才返回，通过请求对象确认回包仍属于当前会话。
     if (state.request !== request) return;
+    // 即使本轮返回错误，服务也可能带回出错前已经执行的工具步骤。
     turn.steps = Array.isArray(data.steps) ? data.steps : [];
     if (!response.ok || typeof data.answer !== "string") {
       turn.status = "error";
@@ -400,6 +432,7 @@ async function runTurn(turn) {
     turn.status = "error";
     turn.answer = "请求中断，请检查连接后重试。";
   } finally {
+    // 仅由当前请求解除发送锁，避免旧请求误改新请求的界面状态。
     if (state.request === request) {
       state.request = null;
       setComposerState();
@@ -411,6 +444,7 @@ async function runTurn(turn) {
   }
 }
 
+// 在提交时保存这一轮的策略。之后修改下拉框，不会改变当前轮的重试条件。
 function submitTurn(message) {
   const prompt = message.trim();
   if (!prompt || !state.config || state.request) return;
@@ -421,6 +455,7 @@ function submitTurn(message) {
   void runTurn(turn);
 }
 
+// 取消浏览器等待并丢弃旧会话，立即清空本页历史和所选轨迹。
 function newConversation() {
   state.request?.abort();
   state.request = null;
@@ -436,16 +471,19 @@ function newConversation() {
   ui.textarea.focus();
 }
 
+// 点击发送和回车都走表单提交，避免两套交互产生不同的校验结果。
 ui.form.addEventListener("submit", (event) => {
   event.preventDefault();
   submitTurn(ui.textarea.value);
 });
 ui.textarea.addEventListener("input", resizeComposer);
 ui.textarea.addEventListener("keydown", (event) => {
+  // 输入法组合文字尚未确认或按 Shift + Enter 时，保留输入框原有行为。
   if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
   event.preventDefault();
   ui.form.requestSubmit();
 });
+// 桌面和手机共用新建会话逻辑，当前会话按钮只定位到输入区。
 for (const id of ["new-chat", "mobile-new-chat"]) {
   byId(id).addEventListener("click", newConversation);
 }
@@ -457,6 +495,7 @@ ui.traceToggle.addEventListener("click", () => openTrace(ui.traceToggle));
 ui.traceClose.addEventListener("click", () => closeTrace());
 ui.traceBackdrop.addEventListener("click", () => closeTrace());
 ui.traceBackdrop.tabIndex = -1;
+// Esc 关闭抽屉，Tab 在首尾控件间循环，焦点不离开正在查看的面板。
 document.addEventListener("keydown", (event) => {
   if (ui.tracePanel.dataset.open !== "true") return;
   if (event.key === "Escape") {
@@ -478,6 +517,7 @@ document.addEventListener("keydown", (event) => {
 drawerLayout.addEventListener("change", () => closeTrace(drawerLayout.matches));
 ui.retryConfig.addEventListener("click", loadConfig);
 
+// 先初始化可以立即绘制的结构，再异步获取服务配置。
 setDrawer(false);
 renderTrace();
 resizeComposer();

@@ -1,3 +1,4 @@
+/* 跨区域复用颜色、字体和圆角。浅色方案与界面绘制一致，系统原生控件也采用浅色。 */
 :root {
   color-scheme: light;
   --ink: #202439;
@@ -18,6 +19,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 统一盒模型和表单字体。hidden 优先于组件的 display 规则，避免暂时隐藏的面板被误绘制。 */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; }
@@ -30,6 +32,7 @@ button:focus-visible, select:focus-visible, summary:focus-visible, textarea:focu
 }
 button, a { touch-action: manipulation; }
 
+/* 读屏标签和进度可读取，但不占普通视觉布局。 */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -40,6 +43,7 @@ button, a { touch-action: manipulation; }
   white-space: nowrap;
 }
 
+/* 宽屏三栏共用视口高度。先写 vh 作为回退，再用 dvh 适应移动端浏览器工具栏。 */
 .workspace {
   height: 100vh;
   height: 100dvh;
@@ -49,6 +53,7 @@ button, a { touch-action: manipulation; }
   overflow: hidden;
 }
 
+/* 允许网格列和弹性子项收缩，让长消息在指定容器内滚动。 */
 .sidebar, .chat, .trace-panel {
   display: flex;
   flex-direction: column;
@@ -56,6 +61,7 @@ button, a { touch-action: manipulation; }
   min-width: 0;
 }
 
+/* 导航列单独滚动，工具说明展开时不会改变工作区总高度。 */
 .sidebar {
   gap: 25px;
   padding: 26px 16px 18px;
@@ -68,6 +74,7 @@ button, a { touch-action: manipulation; }
 .brand-title { font-size: 17px; font-weight: 730; letter-spacing: -.45px; }
 .brand-caption { margin-top: 2px; color: var(--muted); font-size: 11px; }
 
+/* 用四个 CSS 图形拼出品牌标记，在品牌区、欢迎区和消息头像中复用。 */
 .agent-mark {
   display: inline-grid;
   flex: none;
@@ -99,6 +106,7 @@ button, a { touch-action: manipulation; }
 }
 .brand-mark i { border-radius: 46% 54% 22% 48%; }
 
+/* 保持导航行的对齐基准。会话标题省略长文本，工具详情使用浏览器原生展开状态。 */
 .new-chat, .conversation-nav, .sidebar-tool summary {
   display: flex;
   align-items: center;
@@ -161,6 +169,7 @@ button, a { touch-action: manipulation; }
 }
 .stack-icon { font-size: 15px; }
 
+/* 主区顶部与工具面板使用相同高度，连接状态通过 JS 写入的 data-mode 切换样式。 */
 .chat {
   position: relative;
   background:
@@ -202,6 +211,7 @@ button, a { touch-action: manipulation; }
 .mode-badge[data-mode="loading"] .status-dot { background: #858ba2; }
 .mobile-button { display: none; }
 
+/* 只有内容区滚动。稳定的滚动条槽位减少从空页切换到长会话时的横向跳动。 */
 .chat-scroll {
   min-height: 0;
   flex: 1;
@@ -209,6 +219,7 @@ button, a { touch-action: manipulation; }
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
 }
+/* 欢迎视图限制行宽。示例卡数量由配置决定，四张卡按可用宽度排成两列或四列。 */
 .welcome {
   width: min(100%, 830px);
   min-height: 100%;
@@ -257,6 +268,7 @@ button, a { touch-action: manipulation; }
 @media (min-width: 1270px), (min-width: 890px) and (max-width: 1100px) {
   .example-list:has(.example-card:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* 同一套按钮卡容纳不同长度的问题，图标与箭头不挤占文本流。 */
 .example-card {
   position: relative;
   min-width: 0;
@@ -283,6 +295,7 @@ button, a { touch-action: manipulation; }
 .example-title { margin-top: 3px; font-size: 13px; font-weight: 730; }
 .example-prompt { color: var(--muted); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
 
+/* 消息区和欢迎页共享最大宽度。用户与智能体分别靠两侧，长文本和换行留在气泡内。 */
 .conversation {
   width: min(100%, 830px);
   display: grid;
@@ -329,6 +342,7 @@ button, a { touch-action: manipulation; }
 .message-loading .message-text { color: var(--muted); }
 .message-loading .message-avatar { animation: glow 1.5s ease-in-out infinite; }
 @keyframes glow { 50% { opacity: .5; } }
+/* 把可核验的引用 ID、历史裁剪说明和操作入口放在回答之后，保留正文的阅读顺序。 */
 .reply-context { margin-top: 9px; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .reply-context h4 { margin: 0 0 4px; color: var(--ink); font-size: 12px; font-weight: 700; }
 .reply-sources { display: grid; gap: 4px; padding-left: 17px; margin: 0; }
@@ -359,6 +373,7 @@ button, a { touch-action: manipulation; }
 .action-link:hover, .action-link[aria-pressed="true"] { background: #ebe4ff; }
 .action-link .glyph { width: 12px; height: 12px; }
 
+/* 输入区独立于滚动列表，输入框增长到上限后内部滚动，以继续留出对话空间。 */
 .composer-wrap { padding: 7px 26px 16px; background: var(--canvas); }
 .composer-inner { max-width: 778px; margin-inline: auto; }
 .composer {
@@ -402,6 +417,7 @@ button, a { touch-action: manipulation; }
 }
 .send-button:not(:disabled):hover { background: var(--accent-deep); }
 .send-button:disabled { color: #6955ab; background: #eeeafa; }
+/* 策略、模型名和键盘提示位于输入框下方，设置项允许换行以适应较长的模型名。 */
 .composer-meta {
   display: flex;
   justify-content: space-between;
@@ -441,6 +457,7 @@ kbd { padding: 0 3px; border: 1px solid #e4e4ee; border-radius: 3px; font: 10px 
 }
 .connection-error button { flex: none; border: 0; background: none; color: inherit; text-decoration: underline; }
 
+/* 工具面板的内容独立滚动，工具种类和执行状态各自有文字和视觉标记。 */
 .trace-panel { background: #fff; border-left: 1px solid var(--line); }
 .trace-header { gap: 11px; background: #fff; }
 .trace-header-icon, .tool-icon {
@@ -467,6 +484,7 @@ kbd { padding: 0 3px; border: 1px solid #e4e4ee; border-radius: 3px; font: 10px 
   overscroll-behavior-y: contain;
   padding: 18px;
 }
+/* 空面板提示下一步操作。使用与轨迹相同的工具标记，对应工具先后关系。 */
 .trace-empty {
   display: flex;
   flex-direction: column;
@@ -500,6 +518,7 @@ kbd { padding: 0 3px; border: 1px solid #e4e4ee; border-radius: 3px; font: 10px 
   color: var(--muted);
   font: 11px var(--mono);
 }
+/* 当前问题作为轨迹索引，折叠式步骤和有限高度的代码区可容纳长 JSON。 */
 .trace-selection {
   margin: 0 0 15px;
   display: -webkit-box;
@@ -565,6 +584,7 @@ kbd { padding: 0 3px; border: 1px solid #e4e4ee; border-radius: 3px; font: 10px 
 .step-data pre + h3 { margin-top: 10px; }
 .trace-backdrop { display: none; }
 
+/* 小图标用伪元素和 currentColor 绘制，随控件颜色变化且无需外部图片资源。 */
 .glyph {
   position: relative;
   display: inline-block;
@@ -594,6 +614,7 @@ kbd { padding: 0 3px; border: 1px solid #e4e4ee; border-radius: 3px; font: 10px 
 .glyph-up::after { left: 3.7px; top: 3px; width: 7px; height: 7px; border-left: 1.6px solid currentColor; border-top: 1.6px solid currentColor; transform: rotate(45deg); }
 .glyph-code { width: auto; height: auto; color: #6958b1; }
 
+/* 中等宽度让轨迹面板退出网格。打开时抽屉在遮罩之上，给主聊天区留出宽度。 */
 @media (max-width: 1100px) {
   .workspace { grid-template-columns: 196px minmax(0, 1fr); }
   .mobile-button {
@@ -635,6 +656,7 @@ kbd { padding: 0 3px; border: 1px solid #e4e4ee; border-radius: 3px; font: 10px 
   .trace-close { margin-left: auto; }
 }
 
+/* 更窄时隐藏导航列，将新建对话保留在顶部操作区。 */
 @media (max-width: 740px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: none; }
@@ -644,6 +666,7 @@ kbd { padding: 0 3px; border: 1px solid #e4e4ee; border-radius: 3px; font: 10px 
   .topbar-actions { gap: 5px; }
 }
 
+/* 手机改用单列紧凑示例，输入区照顾底部安全区，隐藏仅对物理键盘有用的提示。 */
 @media (max-width: 520px) {
   .topbar { padding-inline: 10px; gap: 5px; }
   .topbar-identity { gap: 5px; }
@@ -676,6 +699,7 @@ kbd { padding: 0 3px; border: 1px solid #e4e4ee; border-radius: 3px; font: 10px 
   .message-content { max-width: 84%; }
 }
 
+/* 尊重系统的减少动态效果设置，状态依然通过文字和外观表达。 */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
