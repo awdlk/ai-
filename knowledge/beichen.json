@@ -1,0 +1,41 @@
+[
+  {
+    "id": "TRAVEL-01",
+    "title": "云港住宿费上限",
+    "cities": ["云港", "Yungang"],
+    "content": "# 虚构实验资料。北辰公司普通员工在云港出差，住宿费报销上限为每人每晚 560 元，含税。此口径用于当前差旅制度。",
+    "aliases": ["云港住宿", "住宿费上限", "住宿费", "酒店限额", "云港酒店", "旅馆报销", "hotel cap", "hotel limit", "lodging cap"]
+  },
+  {
+    "id": "TRAVEL-02",
+    "title": "差旅报销提交期限",
+    "content": "# 虚构实验资料。员工应从出差结束次日起 14 个自然日内提交差旅报销单。",
+    "aliases": ["提交差旅报销", "差旅报销单", "报销期限", "出差结束", "提交报销", "报销提交", "报销截止", "reimbursement deadline", "expense submission deadline", "submit reimbursement"]
+  },
+  {
+    "id": "TRAVEL-03",
+    "title": "高铁票席别",
+    "content": "# 虚构实验资料。北辰公司普通员工出差乘坐高铁或动车时，可按规定报销二等座车票。",
+    "aliases": ["高铁", "动车", "火车席别", "高铁座席", "高铁席别", "train class", "high speed rail", "rail seat"]
+  },
+  {
+    "id": "TRAVEL-04",
+    "title": "差旅补填发票材料",
+    "content": "# 虚构实验资料。差旅单据缺少电子发票时，需补交电子发票和备注费用发生日期。补交材料前单据保留待补充状态。",
+    "aliases": ["补交发票", "补填发票", "缺少发票", "电子发票", "missing invoice", "invoice attachment"]
+  },
+  {
+    "id": "TRAVEL-05",
+    "title": "云港市内夜间出租车",
+    "cities": ["云港", "Yungang"],
+    "content": "# 虚构实验资料。北辰公司员工在云港出差，因工作在晚上 22:30 后乘坐市内出租车时，需要保留电子行程单。",
+    "aliases": ["夜间出租车", "打车行程单", "出租车行程单", "夜间打车", "市内出租车", "night taxi", "taxi receipt"]
+  },
+  {
+    "id": "TRAVEL-06",
+    "title": "云港住宿费旧版上限（归档）",
+    "content": "# 虚构实验资料。历史版本的云港住宿费为每人每晚 450 元。该制度已失效，记录只用于模拟干扰项。",
+    "aliases": ["云港住宿", "住宿费上限", "酒店限额", "hotel cap", "hotel limit"],
+    "active": false
+  }
+]

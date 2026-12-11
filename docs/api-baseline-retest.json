@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "run_utc": "2026-12-11T01:25:27+00:00",
+  "mode": "live",
+  "model": "qwen3.8-flash",
+  "config": {
+    "context_window": 4096,
+    "default_strategy": "rag",
+    "examples": [
+      {
+        "prompt": "纽约现在几点？",
+        "title": "查询世界时间",
+        "tools": [
+          "get_current_time"
+        ]
+      },
+      {
+        "prompt": "计算 (128 + 72) * 1.15",
+        "title": "计算表达式",
+        "tools": [
+          "calculate"
+        ]
+      },
+      {
+        "prompt": "查询伦敦当前的小时数（24 小时制），再乘以 3 并加上 7。",
+        "title": "运行组合任务",
+        "tools": [
+          "get_current_time",
+          "calculate"
+        ]
+      },
+      {
+        "prompt": "北辰差旅：普通员工在云港的住宿费每晚上限是多少？",
+        "title": "核查差旅政策",
+        "tools": []
+      }
+    ],
+    "max_output_tokens": 512,
+    "mode": "live",
+    "model": "qwen3.8-flash",
+    "strategies": {
+      "baseline": "固定提示",
+      "dynamic": "动态提示",
+      "rag": "动态提示 + RAG"
+    },
+    "tools": [
+      {
+        "description": "按 IANA 时区查询当前日期和时间。",
+        "label": "时间查询",
+        "name": "get_current_time"
+      },
+      {
+        "description": "计算算术表达式，支持小数、括号、乘方和取余。",
+        "label": "计算器",
+        "name": "calculate"
+      }
+    ]
+  },
+  "fixture_scope": "synthetic_only",
+  "rounds": 1,
+  "model_call_budget": 9,
+  "halt_reason": null,
+  "records": [
+    {
+      "case": "time_to_calculator",
+      "category": "tool",
+      "strategy": "baseline",
+      "round": 1,
+      "question": "查询东京当前小时数（24 小时制），接着调用计算器将该小时数乘以 4 再加 11，最后给出计算结果。",
+      "expected": "工具依次返回 Asia/Tokyo 的小时数 h、按 h × 4 + 11 计算出的结果，最终答案复述该值。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 4496.75,
+      "outcome": "answer",
+      "answer": "东京当前是 2026-12-11 10:25（24 小时制，小时数为 10）。\n\n计算：10 × 4 + 11 = **51**",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "Asia/Tokyo"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T10:25:25+09:00",
+            "hour": 10,
+            "minute": 25,
+            "second": 25,
+            "time": "10:25:25",
+            "timezone": "Asia/Tokyo"
+          },
+          "status": "success"
+        },
+        {
+          "arguments": {
+            "expression": "10 * 4 + 11"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "10 * 4 + 11",
+            "result": "51"
+          },
+          "status": "success"
+        }
+      ],
+      "context": {
+        "context_window": 4096,
+        "dropped_history_turns": 0,
+        "estimated_input_tokens": 2543,
+        "fixed_input_tokens": 2543,
+        "input_limit_tokens": 3456,
+        "kept_history_turns": 0,
+        "recalled_history_turns": 0,
+        "reserved_output_tokens": 512,
+        "safety_tokens": 128,
+        "strategy": "utf8-bytes",
+        "tool_schema_tokens": 771,
+        "untrimmed_input_tokens": 2543
+      },
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 3,
+      "input_tokens": 2196,
+      "output_tokens": 112,
+      "usage_calls": 3,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2543,
+      "provider_status": null,
+      "provider_context_retries": 0
+    }
+  ],
+  "boundary_checks": [
+    {
+      "case": "unknown_strategy",
+      "status": 400,
+      "expected_status": 400,
+      "passed": true,
+      "error": "strategy 需填写 baseline、dynamic 或 rag。"
+    },
+    {
+      "case": "exceeds_message_characters",
+      "status": 400,
+      "expected_status": 400,
+      "passed": true,
+      "error": "请输入 1 到 4000 个字符。"
+    },
+    {
+      "case": "history_roles",
+      "status": 400,
+      "expected_status": 400,
+      "passed": true,
+      "error": "历史记录需要按用户提问、助手回答的顺序提供。"
+    },
+    {
+      "case": "exceeds_http_body",
+      "status": 413,
+      "expected_status": 413,
+      "passed": true,
+      "error": "请求过大，请缩短消息。"
+    },
+    {
+      "case": "non_json",
+      "status": 415,
+      "expected_status": 415,
+      "passed": true,
+      "error": "请用 JSON 提交消息。"
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "planned": 1,
+      "attempted": 1,
+      "skipped": 0,
+      "http_successes": 1,
+      "passed": 1,
+      "quality_denominator": 1,
+      "knowledge_attempts": 0,
+      "knowledge_content_passed": 0,
+      "knowledge_retrieved": 0,
+      "knowledge_citation_match": 0,
+      "knowledge_grounded_pass": 0,
+      "unknown_abstained": 0,
+      "unknown_attempts": 0,
+      "long_context_passed": 0,
+      "tool_cases_passed": 1,
+      "model_calls": 3,
+      "usage_model_calls": 3,
+      "provider_context_retries": 0,
+      "usage_observed_requests": 1,
+      "input_tokens_total": 2196,
+      "output_tokens_total": 112,
+      "history_turns_dropped": 0,
+      "provider_path_latency_n": 1,
+      "provider_path_latency_p50_ms": 4496.75,
+      "provider_path_latency_p95_ms": 4496.75,
+      "outcomes": {
+        "answer": 1
+      }
+    }
+  },
+  "usage_source": "provider_reported"
+}

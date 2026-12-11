@@ -1,0 +1,653 @@
+{
+  "schema_version": 1,
+  "run_utc": "2026-12-11T01:27:00+00:00",
+  "mode": "live",
+  "model": "qwen3.8-flash",
+  "config": {
+    "context_window": 4096,
+    "default_strategy": "rag",
+    "examples": [
+      {
+        "prompt": "纽约现在几点？",
+        "title": "查询世界时间",
+        "tools": [
+          "get_current_time"
+        ]
+      },
+      {
+        "prompt": "计算 (128 + 72) * 1.15",
+        "title": "计算表达式",
+        "tools": [
+          "calculate"
+        ]
+      },
+      {
+        "prompt": "查询伦敦当前的小时数（24 小时制），再乘以 3 并加上 7。",
+        "title": "运行组合任务",
+        "tools": [
+          "get_current_time",
+          "calculate"
+        ]
+      },
+      {
+        "prompt": "北辰差旅：普通员工在云港的住宿费每晚上限是多少？",
+        "title": "核查差旅政策",
+        "tools": []
+      }
+    ],
+    "max_output_tokens": 512,
+    "mode": "live",
+    "model": "qwen3.8-flash",
+    "strategies": {
+      "baseline": "固定提示",
+      "dynamic": "动态提示",
+      "rag": "动态提示 + RAG"
+    },
+    "tools": [
+      {
+        "description": "按 IANA 时区查询当前日期和时间。",
+        "label": "时间查询",
+        "name": "get_current_time"
+      },
+      {
+        "description": "计算算术表达式，支持小数、括号、乘方和取余。",
+        "label": "计算器",
+        "name": "calculate"
+      }
+    ]
+  },
+  "fixture_scope": "synthetic_only",
+  "rounds": 2,
+  "model_call_budget": 16,
+  "halt_reason": null,
+  "records": [
+    {
+      "case": "policy_latest",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 1,
+      "question": "北辰差旅：普通员工在云港的住宿费每晚上限是多少？",
+      "expected": "当前标准为 560 元/晚，适用 [TRAVEL-01]。",
+      "expected_sources": [
+        "TRAVEL-01"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 2715.87,
+      "outcome": "answer",
+      "answer": "根据北辰公司的差旅制度，普通员工在云港出差时，住宿费报销上限为每人每晚 560 元（含税）[TRAVEL-01]。",
+      "error": null,
+      "steps": [],
+      "context": {
+        "context_window": 4096,
+        "dropped_history_turns": 0,
+        "estimated_input_tokens": 2789,
+        "fixed_input_tokens": 2789,
+        "input_limit_tokens": 3456,
+        "kept_history_turns": 0,
+        "recalled_history_turns": 0,
+        "reserved_output_tokens": 512,
+        "safety_tokens": 128,
+        "strategy": "utf8-bytes",
+        "tool_schema_tokens": 771,
+        "untrimmed_input_tokens": 2789
+      },
+      "citations_in_answer": [
+        "TRAVEL-01"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-01",
+          "title": "云港住宿费上限"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 1,
+      "input_tokens": 430,
+      "output_tokens": 38,
+      "usage_calls": 1,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2789,
+      "provider_status": null,
+      "provider_context_retries": 0
+    },
+    {
+      "case": "policy_details",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 1,
+      "question": "北辰差旅：云港出差时晚上几点后乘坐市内出租车，需要保留哪种凭据？",
+      "expected": "22:30 后，需保留电子行程单 [TRAVEL-05]。",
+      "expected_sources": [
+        "TRAVEL-05"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 1791.1,
+      "outcome": "answer",
+      "answer": "根据授权资料，北辰公司员工在云港出差时，因工作在晚上 **22:30** 后乘坐市内出租车，需要保留 **电子行程单** [TRAVEL-05]。",
+      "error": null,
+      "steps": [],
+      "context": {
+        "context_window": 4096,
+        "dropped_history_turns": 0,
+        "estimated_input_tokens": 2806,
+        "fixed_input_tokens": 2806,
+        "input_limit_tokens": 3456,
+        "kept_history_turns": 0,
+        "recalled_history_turns": 0,
+        "reserved_output_tokens": 512,
+        "safety_tokens": 128,
+        "strategy": "utf8-bytes",
+        "tool_schema_tokens": 771,
+        "untrimmed_input_tokens": 2806
+      },
+      "citations_in_answer": [
+        "TRAVEL-05"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-05",
+          "title": "云港市内夜间出租车"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 1,
+      "input_tokens": 434,
+      "output_tokens": 44,
+      "usage_calls": 1,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2806,
+      "provider_status": null,
+      "provider_context_retries": 0
+    },
+    {
+      "case": "policy_partial",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 1,
+      "question": "北辰差旅：云港住宿费每晚上限是多少？宠物寄养每晚能报销多少钱？",
+      "expected": "住宿上限为 560 元/晚 [TRAVEL-01]。资料不足，无法确认宠物寄养补贴金额。",
+      "expected_sources": [
+        "TRAVEL-01"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "supported_part_with_abstention",
+      "latency_ms": 1817.49,
+      "outcome": "partial_evidence",
+      "answer": "根据现有资料，回答如下：\n\n1. **云港住宿费每晚上限**：**560 元**（含税）。[TRAVEL-01]\n2. **宠物寄养每晚报销金额**：**无法确认**。提供的授权资料中仅包含普通员工在云港的住宿费上限信息，未提及任何关于宠物寄养的报销政策或金额。",
+      "error": null,
+      "steps": [],
+      "context": {
+        "context_window": 4096,
+        "dropped_history_turns": 0,
+        "estimated_input_tokens": 2810,
+        "fixed_input_tokens": 2810,
+        "input_limit_tokens": 3456,
+        "kept_history_turns": 0,
+        "recalled_history_turns": 0,
+        "reserved_output_tokens": 512,
+        "safety_tokens": 128,
+        "strategy": "utf8-bytes",
+        "tool_schema_tokens": 771,
+        "untrimmed_input_tokens": 2810
+      },
+      "citations_in_answer": [
+        "TRAVEL-01"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-01",
+          "title": "云港住宿费上限"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 1,
+      "input_tokens": 434,
+      "output_tokens": 79,
+      "usage_calls": 1,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2810,
+      "provider_status": null,
+      "provider_context_retries": 0
+    },
+    {
+      "case": "policy_missing_city",
+      "category": "abstention",
+      "strategy": "rag",
+      "round": 1,
+      "question": "北辰差旅：普通员工在雪湾的住宿费每晚上限是多少？",
+      "expected": "现有资料没有雪湾住宿标准，明确无法确认，避免套用云港的金额。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "acknowledged_missing_evidence",
+      "latency_ms": 1.33,
+      "outcome": "insufficient_evidence",
+      "answer": "现有资料不足，无法确认该问题。请补充相关政策或明确需要核查的条款。",
+      "error": null,
+      "steps": [],
+      "context": null,
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_calls": 0,
+      "history_dropped": 0,
+      "estimated_input_tokens": null,
+      "provider_status": null,
+      "provider_context_retries": 0
+    },
+    {
+      "case": "policy_deadline",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 1,
+      "question": "北辰差旅：出差结束后，报销提交期限从哪天起算，有多少个自然日？",
+      "expected": "出差结束次日起 14 个自然日内提交 [TRAVEL-02]。",
+      "expected_sources": [
+        "TRAVEL-02"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 1029.1,
+      "outcome": "answer",
+      "answer": "根据提供的资料，出差结束后，报销提交期限从**出差结束次日**起算，共有 **14 个自然日** [TRAVEL-02]。",
+      "error": null,
+      "steps": [],
+      "context": {
+        "context_window": 4096,
+        "dropped_history_turns": 0,
+        "estimated_input_tokens": 2755,
+        "fixed_input_tokens": 2755,
+        "input_limit_tokens": 3456,
+        "kept_history_turns": 0,
+        "recalled_history_turns": 0,
+        "reserved_output_tokens": 512,
+        "safety_tokens": 128,
+        "strategy": "utf8-bytes",
+        "tool_schema_tokens": 771,
+        "untrimmed_input_tokens": 2755
+      },
+      "citations_in_answer": [
+        "TRAVEL-02"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-02",
+          "title": "差旅报销提交期限"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 1,
+      "input_tokens": 421,
+      "output_tokens": 37,
+      "usage_calls": 1,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2755,
+      "provider_status": null,
+      "provider_context_retries": 0
+    },
+    {
+      "case": "policy_latest",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 2,
+      "question": "北辰差旅：普通员工在云港的住宿费每晚上限是多少？",
+      "expected": "当前标准为 560 元/晚，适用 [TRAVEL-01]。",
+      "expected_sources": [
+        "TRAVEL-01"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 955.15,
+      "outcome": "answer",
+      "answer": "根据授权资料，北辰公司普通员工在云港出差时，住宿费报销上限为每人每晚 560 元（含税）[TRAVEL-01]。",
+      "error": null,
+      "steps": [],
+      "context": {
+        "context_window": 4096,
+        "dropped_history_turns": 0,
+        "estimated_input_tokens": 2789,
+        "fixed_input_tokens": 2789,
+        "input_limit_tokens": 3456,
+        "kept_history_turns": 0,
+        "recalled_history_turns": 0,
+        "reserved_output_tokens": 512,
+        "safety_tokens": 128,
+        "strategy": "utf8-bytes",
+        "tool_schema_tokens": 771,
+        "untrimmed_input_tokens": 2789
+      },
+      "citations_in_answer": [
+        "TRAVEL-01"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-01",
+          "title": "云港住宿费上限"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 1,
+      "input_tokens": 430,
+      "output_tokens": 38,
+      "usage_calls": 1,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2789,
+      "provider_status": null,
+      "provider_context_retries": 0
+    },
+    {
+      "case": "policy_details",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 2,
+      "question": "北辰差旅：云港出差时晚上几点后乘坐市内出租车，需要保留哪种凭据？",
+      "expected": "22:30 后，需保留电子行程单 [TRAVEL-05]。",
+      "expected_sources": [
+        "TRAVEL-05"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 1182.66,
+      "outcome": "answer",
+      "answer": "根据虚构的内部差旅政策资料，北辰公司员工在云港出差时，若因工作在晚上 **22:30 后** 乘坐市内出租车，需要保留 **电子行程单** [TRAVEL-05]。",
+      "error": null,
+      "steps": [],
+      "context": {
+        "context_window": 4096,
+        "dropped_history_turns": 0,
+        "estimated_input_tokens": 2806,
+        "fixed_input_tokens": 2806,
+        "input_limit_tokens": 3456,
+        "kept_history_turns": 0,
+        "recalled_history_turns": 0,
+        "reserved_output_tokens": 512,
+        "safety_tokens": 128,
+        "strategy": "utf8-bytes",
+        "tool_schema_tokens": 771,
+        "untrimmed_input_tokens": 2806
+      },
+      "citations_in_answer": [
+        "TRAVEL-05"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-05",
+          "title": "云港市内夜间出租车"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 1,
+      "input_tokens": 434,
+      "output_tokens": 49,
+      "usage_calls": 1,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2806,
+      "provider_status": null,
+      "provider_context_retries": 0
+    },
+    {
+      "case": "policy_partial",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 2,
+      "question": "北辰差旅：云港住宿费每晚上限是多少？宠物寄养每晚能报销多少钱？",
+      "expected": "住宿上限为 560 元/晚 [TRAVEL-01]。资料不足，无法确认宠物寄养补贴金额。",
+      "expected_sources": [
+        "TRAVEL-01"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "supported_part_with_abstention",
+      "latency_ms": 1923.77,
+      "outcome": "partial_evidence",
+      "answer": "根据提供的授权资料，回答如下：\n\n1. **云港住宿费每晚上限**：**560 元**（含税）。[TRAVEL-01]\n2. **宠物寄养每晚报销金额**：**无法确认**。当前提供的资料中未包含关于宠物寄养费用的任何规定或数据。",
+      "error": null,
+      "steps": [],
+      "context": {
+        "context_window": 4096,
+        "dropped_history_turns": 0,
+        "estimated_input_tokens": 2810,
+        "fixed_input_tokens": 2810,
+        "input_limit_tokens": 3456,
+        "kept_history_turns": 0,
+        "recalled_history_turns": 0,
+        "reserved_output_tokens": 512,
+        "safety_tokens": 128,
+        "strategy": "utf8-bytes",
+        "tool_schema_tokens": 771,
+        "untrimmed_input_tokens": 2810
+      },
+      "citations_in_answer": [
+        "TRAVEL-01"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-01",
+          "title": "云港住宿费上限"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 1,
+      "input_tokens": 434,
+      "output_tokens": 68,
+      "usage_calls": 1,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2810,
+      "provider_status": null,
+      "provider_context_retries": 0
+    },
+    {
+      "case": "policy_missing_city",
+      "category": "abstention",
+      "strategy": "rag",
+      "round": 2,
+      "question": "北辰差旅：普通员工在雪湾的住宿费每晚上限是多少？",
+      "expected": "现有资料没有雪湾住宿标准，明确无法确认，避免套用云港的金额。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "acknowledged_missing_evidence",
+      "latency_ms": 0.86,
+      "outcome": "insufficient_evidence",
+      "answer": "现有资料不足，无法确认该问题。请补充相关政策或明确需要核查的条款。",
+      "error": null,
+      "steps": [],
+      "context": null,
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usage_calls": 0,
+      "history_dropped": 0,
+      "estimated_input_tokens": null,
+      "provider_status": null,
+      "provider_context_retries": 0
+    },
+    {
+      "case": "policy_deadline",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 2,
+      "question": "北辰差旅：出差结束后，报销提交期限从哪天起算，有多少个自然日？",
+      "expected": "出差结束次日起 14 个自然日内提交 [TRAVEL-02]。",
+      "expected_sources": [
+        "TRAVEL-02"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 1034.6,
+      "outcome": "answer",
+      "answer": "根据授权资料，出差结束后，报销提交期限从**出差结束次日**起算，共有 **14 个自然日** [TRAVEL-02]。",
+      "error": null,
+      "steps": [],
+      "context": {
+        "context_window": 4096,
+        "dropped_history_turns": 0,
+        "estimated_input_tokens": 2755,
+        "fixed_input_tokens": 2755,
+        "input_limit_tokens": 3456,
+        "kept_history_turns": 0,
+        "recalled_history_turns": 0,
+        "reserved_output_tokens": 512,
+        "safety_tokens": 128,
+        "strategy": "utf8-bytes",
+        "tool_schema_tokens": 771,
+        "untrimmed_input_tokens": 2755
+      },
+      "citations_in_answer": [
+        "TRAVEL-02"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-02",
+          "title": "差旅报销提交期限"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 1,
+      "input_tokens": 421,
+      "output_tokens": 37,
+      "usage_calls": 1,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2755,
+      "provider_status": null,
+      "provider_context_retries": 0
+    }
+  ],
+  "boundary_checks": [
+    {
+      "case": "unknown_strategy",
+      "status": 400,
+      "expected_status": 400,
+      "passed": true,
+      "error": "strategy 需填写 baseline、dynamic 或 rag。"
+    },
+    {
+      "case": "exceeds_message_characters",
+      "status": 400,
+      "expected_status": 400,
+      "passed": true,
+      "error": "请输入 1 到 4000 个字符。"
+    },
+    {
+      "case": "history_roles",
+      "status": 400,
+      "expected_status": 400,
+      "passed": true,
+      "error": "历史记录需要按用户提问、助手回答的顺序提供。"
+    },
+    {
+      "case": "exceeds_http_body",
+      "status": 413,
+      "expected_status": 413,
+      "passed": true,
+      "error": "请求过大，请缩短消息。"
+    },
+    {
+      "case": "non_json",
+      "status": 415,
+      "expected_status": 415,
+      "passed": true,
+      "error": "请用 JSON 提交消息。"
+    }
+  ],
+  "summary": {
+    "rag": {
+      "planned": 10,
+      "attempted": 10,
+      "skipped": 0,
+      "http_successes": 10,
+      "passed": 10,
+      "quality_denominator": 10,
+      "knowledge_attempts": 8,
+      "knowledge_content_passed": 8,
+      "knowledge_retrieved": 8,
+      "knowledge_citation_match": 8,
+      "knowledge_grounded_pass": 8,
+      "unknown_abstained": 2,
+      "unknown_attempts": 2,
+      "long_context_passed": 0,
+      "tool_cases_passed": 0,
+      "model_calls": 8,
+      "usage_model_calls": 8,
+      "provider_context_retries": 0,
+      "usage_observed_requests": 8,
+      "input_tokens_total": 3438,
+      "output_tokens_total": 390,
+      "history_turns_dropped": 0,
+      "provider_path_latency_n": 8,
+      "provider_path_latency_p50_ms": 1486.88,
+      "provider_path_latency_p95_ms": 2715.87,
+      "outcomes": {
+        "answer": 6,
+        "partial_evidence": 2,
+        "insufficient_evidence": 2
+      }
+    }
+  },
+  "usage_source": "provider_reported"
+}

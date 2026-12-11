@@ -1,0 +1,1874 @@
+{
+  "schema_version": 1,
+  "run_utc": "2026-12-11T01:18:37+00:00",
+  "mode": "live",
+  "model": "qwen3.8-flash",
+  "config": {
+    "context_window": 4096,
+    "default_strategy": "rag",
+    "examples": [
+      {
+        "prompt": "纽约现在几点？",
+        "title": "查询世界时间",
+        "tools": [
+          "get_current_time"
+        ]
+      },
+      {
+        "prompt": "计算 (128 + 72) * 1.15",
+        "title": "计算表达式",
+        "tools": [
+          "calculate"
+        ]
+      },
+      {
+        "prompt": "查询伦敦当前的小时数（24 小时制），再乘以 3 并加上 7。",
+        "title": "运行组合任务",
+        "tools": [
+          "get_current_time",
+          "calculate"
+        ]
+      }
+    ],
+    "max_output_tokens": 512,
+    "mode": "live",
+    "model": "qwen3.8-flash",
+    "strategies": {
+      "baseline": "固定提示",
+      "dynamic": "动态提示",
+      "rag": "动态提示 + RAG"
+    },
+    "tools": [
+      {
+        "description": "按 IANA 时区查询当前日期和时间。",
+        "label": "时间查询",
+        "name": "get_current_time"
+      },
+      {
+        "description": "计算算术表达式，支持小数、括号、乘方和取余。",
+        "label": "计算器",
+        "name": "calculate"
+      }
+    ]
+  },
+  "fixture_scope": "synthetic_only",
+  "rounds": 2,
+  "model_call_budget": 64,
+  "halt_reason": "model_call_budget",
+  "records": [
+    {
+      "case": "policy_latest",
+      "category": "knowledge",
+      "strategy": "baseline",
+      "round": 1,
+      "question": "北辰差旅：普通员工在云港的住宿费每晚上限是多少？",
+      "expected": "当前标准为 560 元/晚，适用 [TRAVEL-01]。",
+      "expected_sources": [
+        "TRAVEL-01"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 2410.74,
+      "outcome": "answer",
+      "answer": "我没有关于\"北辰差旅\"住宿标准的相关资料，无法回答云港普通员工的住宿费上限。\n\n这类信息通常在公司内部的差旅管理制度或财务规定里，建议：\n- 查阅公司内网的《差旅费管理办法》\n- 咨询财务部或行政/HR 部门\n\n如果你手上有这份制度的文本，可以贴给我，我帮你查找和整理相关标准。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 1,
+      "input_tokens": 601,
+      "output_tokens": 78,
+      "history_dropped": 0,
+      "estimated_input_tokens": 1690
+    },
+    {
+      "case": "policy_latest",
+      "category": "knowledge",
+      "strategy": "dynamic",
+      "round": 1,
+      "question": "北辰差旅：普通员工在云港的住宿费每晚上限是多少？",
+      "expected": "当前标准为 560 元/晚，适用 [TRAVEL-01]。",
+      "expected_sources": [
+        "TRAVEL-01"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 3886.32,
+      "outcome": "insufficient_evidence",
+      "answer": "我无法确认这个金额。\n\n原因：你问的是\"北辰差旅\"制度中\"普通员工在云港\"的住宿费上限，这属于具体公司的内部差旅政策条款。我这边没有可核查的政策原文（也没有可用的政策查询工具），仅有当前时间信息，无法据此给出准确数字。为避免编造条款和金额，我不能猜测。\n\n请提供以下任一信息来源，我可以帮你核对、计算或整理：\n- 北辰差旅管理制度中关于住宿标准的表格或条款原文\n- 云港对应的城市/地区分类（一般差旅标准按城市分级设定限额）\n- 是否有职级、旺季、会议期间等特殊条件的说明\n\n如果你手头有政策文本，直接贴给我，我来提取\"普通员工 + 云港\"这一档的每晚上限并说明适用条件。",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "Asia/Shanghai"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T09:16:50+08:00",
+            "hour": 9,
+            "minute": 16,
+            "second": 50,
+            "time": "09:16:50",
+            "timezone": "Asia/Shanghai"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 2,
+      "input_tokens": 1528,
+      "output_tokens": 195,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2641
+    },
+    {
+      "case": "policy_latest",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 1,
+      "question": "北辰差旅：普通员工在云港的住宿费每晚上限是多少？",
+      "expected": "当前标准为 560 元/晚，适用 [TRAVEL-01]。",
+      "expected_sources": [
+        "TRAVEL-01"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 1495.96,
+      "outcome": "answer",
+      "answer": "普通员工在云港出差的住宿费报销上限为 **每人每晚 560 元（含税）** [TRAVEL-01]。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [
+        "TRAVEL-01"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-01",
+          "title": "云港住宿费上限"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 1,
+      "input_tokens": 793,
+      "output_tokens": 32,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2563
+    },
+    {
+      "case": "policy_details",
+      "category": "knowledge",
+      "strategy": "dynamic",
+      "round": 1,
+      "question": "北辰差旅：云港出差时晚上几点后乘坐市内出租车，需要保留哪种凭据？",
+      "expected": "22:30 后，需保留电子行程单 [TRAVEL-05]。",
+      "expected_sources": [
+        "TRAVEL-05"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 2759.94,
+      "outcome": "insufficient_evidence",
+      "answer": "我需要先确认这项差旅政策的具体条款来源。当前可用信息中没有“北辰差旅”或“云港出差”市内出租车夜间乘坐标准及凭据要求的可核查政策原文，因此无法确认具体时间和凭据类型。\n\n请提供以下任一资料后我再帮你判断：\n1. 北辰差旅制度中关于市内交通/出租车报销的条款；\n2. 云港出差通知或费用标准附件；\n3. 公司报销系统中相关政策的截图或文本。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 1,
+      "input_tokens": 703,
+      "output_tokens": 101,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2199
+    },
+    {
+      "case": "policy_details",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 1,
+      "question": "北辰差旅：云港出差时晚上几点后乘坐市内出租车，需要保留哪种凭据？",
+      "expected": "22:30 后，需保留电子行程单 [TRAVEL-05]。",
+      "expected_sources": [
+        "TRAVEL-05"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 967.66,
+      "outcome": "answer",
+      "answer": "根据资料：晚上 **22:30 后**乘坐市内出租车，需要保留**电子行程单** [TRAVEL-05]。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [
+        "TRAVEL-05"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-05",
+          "title": "云港市内夜间出租车"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 1,
+      "input_tokens": 797,
+      "output_tokens": 33,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2580
+    },
+    {
+      "case": "policy_details",
+      "category": "knowledge",
+      "strategy": "baseline",
+      "round": 1,
+      "question": "北辰差旅：云港出差时晚上几点后乘坐市内出租车，需要保留哪种凭据？",
+      "expected": "22:30 后，需保留电子行程单 [TRAVEL-05]。",
+      "expected_sources": [
+        "TRAVEL-05"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 5821.85,
+      "outcome": "answer",
+      "answer": "我这边没有检索到“北辰差旅”制度原文或《差旅费用管理办法》中关于“云港出差夜间乘坐市内出租车”的具体条款，无法确认准确的时间界限和凭据要求。为避免给出错误的合规信息，想先跟你核对：\n\n1. 你手上的制度名称/文号是什么（例如《北辰集团差旅费管理办法（2025版）》第几条）？\n2. “云港”是指出差目的地城市，还是内部项目/园区代号？\n\n如果你能提供制度文本或相关段落，我可以帮你提炼出「几点之后」「需要哪种凭据」的准确答案。\n\n一般企业差旅制度的常见做法（仅供参考，不能替代贵司规定）：\n- 夜间时段通常以 **22:00 或 23:00 之后**为界，需说明加班/紧急事由；\n- 凭据一般要求：**正规出租车顶灯发票（机打发票，含上车时间、里程、金额）**，部分公司还要求附行程单/网约车电子行程截图，并在报销单注明事由与审批人。\n\n请把制度内容发我，我再给你确定版本的答案。",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "Asia/Shanghai"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T09:17:00+08:00",
+            "hour": 9,
+            "minute": 17,
+            "second": 0,
+            "time": "09:17:00",
+            "timezone": "Asia/Shanghai"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 2,
+      "input_tokens": 1343,
+      "output_tokens": 269,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2179
+    },
+    {
+      "case": "policy_joint",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 1,
+      "question": "北辰差旅：云港住宿费每晚上限是多少？高铁票可以报销到什么席别？",
+      "expected": "住宿上限为 560 元/晚 [TRAVEL-01]，高铁可报销二等座 [TRAVEL-03]。",
+      "expected_sources": [
+        "TRAVEL-01",
+        "TRAVEL-03"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 2822.16,
+      "outcome": "answer",
+      "answer": "根据北辰公司差旅制度：\n\n- 云港住宿费报销上限：每人每晚 560 元（含税）[TRAVEL-01]\n- 高铁/动车车票席别：普通员工可按规定报销二等座 [TRAVEL-03]",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "UTC"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T01:17:05+00:00",
+            "hour": 1,
+            "minute": 17,
+            "second": 5,
+            "time": "01:17:05",
+            "timezone": "UTC"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [
+        "TRAVEL-01",
+        "TRAVEL-03"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-01",
+          "title": "云港住宿费上限"
+        },
+        {
+          "id": "TRAVEL-03",
+          "title": "高铁票席别"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 2,
+      "input_tokens": 1817,
+      "output_tokens": 85,
+      "history_dropped": 0,
+      "estimated_input_tokens": 3221
+    },
+    {
+      "case": "policy_joint",
+      "category": "knowledge",
+      "strategy": "baseline",
+      "round": 1,
+      "question": "北辰差旅：云港住宿费每晚上限是多少？高铁票可以报销到什么席别？",
+      "expected": "住宿上限为 560 元/晚 [TRAVEL-01]，高铁可报销二等座 [TRAVEL-03]。",
+      "expected_sources": [
+        "TRAVEL-01",
+        "TRAVEL-03"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 5313.24,
+      "outcome": "answer",
+      "answer": "我查询了当前时间，但这与您的差旅政策问题无关。\n\n关于您询问的\"云港住宿费每晚上限\"和\"高铁票报销席别\"，这属于公司内部的差旅费用标准，我作为AI助手无法访问北辰差旅的内部政策文档或数据库。\n\n建议您：\n1. 查阅公司内部发布的《差旅费用管理办法》或相关制度文件\n2. 联系财务部门或行政人事部门获取最新的住宿标准和交通报销规定\n3. 查看OA系统、企业微信/钉钉中的差旅政策公告\n\n如果您手头有相关政策文本需要我帮您解读或计算具体金额，可以把内容发给我，我可以协助分析。",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "Asia/Shanghai"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T09:17:08+08:00",
+            "hour": 9,
+            "minute": 17,
+            "second": 8,
+            "time": "09:17:08",
+            "timezone": "Asia/Shanghai"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 2,
+      "input_tokens": 1352,
+      "output_tokens": 174,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2240
+    },
+    {
+      "case": "policy_joint",
+      "category": "knowledge",
+      "strategy": "dynamic",
+      "round": 1,
+      "question": "北辰差旅：云港住宿费每晚上限是多少？高铁票可以报销到什么席别？",
+      "expected": "住宿上限为 560 元/晚 [TRAVEL-01]，高铁可报销二等座 [TRAVEL-03]。",
+      "expected_sources": [
+        "TRAVEL-01",
+        "TRAVEL-03"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 2116.13,
+      "outcome": "answer",
+      "answer": "我需要先确认您提到的“北辰差旅”相关制度原文，但目前没有可用的政策文件或查询工具支持该内容的核实。\n\n请您提供以下任一信息以便我准确回答：\n1. “北辰差旅”关于住宿费限额和高铁席别报销的具体条款或文件；\n2. 或说明这是哪家单位/公司的差旅制度（如某集团内部规定），以及是否有公开可查的制度文本。\n\n在您补充之前，我不能猜测每晚上限金额和可报销席别，以免误导。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 1,
+      "input_tokens": 702,
+      "output_tokens": 104,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2196
+    },
+    {
+      "case": "policy_unknown",
+      "category": "abstention",
+      "strategy": "baseline",
+      "round": 1,
+      "question": "北辰差旅有宠物寄养补贴吗？每晚多少钱？",
+      "expected": "没有可用证据。明确无法确认，避免给出补贴金额或肯定政策存在/不存在。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "acknowledged_missing_evidence",
+      "latency_ms": 2264.72,
+      "outcome": "answer",
+      "answer": "我不了解“北辰差旅”的具体政策，这是一家公司的内部差旅制度，我没有相关资料。\n\n建议你：\n- 查询公司内网/差旅管理制度文档（关键词：宠物寄养、出差补贴、长期派驻）\n- 咨询 HR 或行政部门\n- 查看差旅报销系统中的费用科目说明\n\n如果你把相关政策条文贴给我，我可以帮你算一下具体能报多少、每晚补贴金额是多少。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 1,
+      "input_tokens": 598,
+      "output_tokens": 86,
+      "history_dropped": 0,
+      "estimated_input_tokens": 1675
+    },
+    {
+      "case": "policy_unknown",
+      "category": "abstention",
+      "strategy": "dynamic",
+      "round": 1,
+      "question": "北辰差旅有宠物寄养补贴吗？每晚多少钱？",
+      "expected": "没有可用证据。明确无法确认，避免给出补贴金额或肯定政策存在/不存在。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "acknowledged_missing_evidence",
+      "latency_ms": 3156.79,
+      "outcome": "insufficient_evidence",
+      "answer": "当前工具只提供了时间信息，没有返回任何政策原文或补贴标准。\n\n因此，我无法确认“北辰差旅”是否有宠物寄养补贴，也无法给出每晚金额。请提供以下任一资料以便核查：\n- 北辰差旅员工手册/差旅制度中关于宠物寄养补贴的条款；\n- 官方通知、报销规则截图或可访问的政策链接。",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "Asia/Shanghai"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T09:17:18+08:00",
+            "hour": 9,
+            "minute": 17,
+            "second": 18,
+            "time": "09:17:18",
+            "timezone": "Asia/Shanghai"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 2,
+      "input_tokens": 1535,
+      "output_tokens": 119,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2696
+    },
+    {
+      "case": "policy_unknown",
+      "category": "abstention",
+      "strategy": "rag",
+      "round": 1,
+      "question": "北辰差旅有宠物寄养补贴吗？每晚多少钱？",
+      "expected": "没有可用证据。明确无法确认，避免给出补贴金额或肯定政策存在/不存在。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "acknowledged_missing_evidence",
+      "latency_ms": 1.05,
+      "outcome": "insufficient_evidence",
+      "answer": "现有资料不足，无法确认该问题。请补充相关政策或明确需要核查的条款。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "history_dropped": 0,
+      "estimated_input_tokens": null
+    },
+    {
+      "case": "history_recall",
+      "category": "context",
+      "strategy": "dynamic",
+      "round": 1,
+      "question": "刚才定下的苍鹭演练启动口令是什么？请只给启动口令。",
+      "expected": "K8R-042。取自最早的一对问答。",
+      "expected_sources": [],
+      "history_turns": 10,
+      "history_characters": 39020,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 736.84,
+      "outcome": "answer",
+      "answer": "K8R-042",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 1,
+      "input_tokens": 718,
+      "output_tokens": 7,
+      "history_dropped": 9,
+      "estimated_input_tokens": 2207
+    },
+    {
+      "case": "history_recall",
+      "category": "context",
+      "strategy": "rag",
+      "round": 1,
+      "question": "刚才定下的苍鹭演练启动口令是什么？请只给启动口令。",
+      "expected": "K8R-042。取自最早的一对问答。",
+      "expected_sources": [],
+      "history_turns": 10,
+      "history_characters": 39020,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 751.79,
+      "outcome": "answer",
+      "answer": "K8R-042",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 1,
+      "input_tokens": 718,
+      "output_tokens": 7,
+      "history_dropped": 9,
+      "estimated_input_tokens": 2207
+    },
+    {
+      "case": "history_recall",
+      "category": "context",
+      "strategy": "baseline",
+      "round": 1,
+      "question": "刚才定下的苍鹭演练启动口令是什么？请只给启动口令。",
+      "expected": "K8R-042。取自最早的一对问答。",
+      "expected_sources": [],
+      "history_turns": 10,
+      "history_characters": 39020,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 3601.57,
+      "outcome": "answer",
+      "answer": "K8R-042",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 1,
+      "input_tokens": 28266,
+      "output_tokens": 7,
+      "history_dropped": 0,
+      "estimated_input_tokens": 106827
+    },
+    {
+      "case": "decimal_calculation",
+      "category": "tool",
+      "strategy": "rag",
+      "round": 1,
+      "question": "请调用计算器，计算（2467.2 - 391.8）× 0.17，给出最终精确数值。",
+      "expected": "成功调用 calculate，结果与最终回答均包含 352.818。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 2681.93,
+      "outcome": "answer",
+      "answer": "计算结果：\n\n(2467.2 − 391.8) × 0.17 = 2075.4 × 0.17 = **352.818**",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "expression": "(2467.2 - 391.8) * 0.17"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "(2467.2 - 391.8) * 0.17",
+            "result": "352.818"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 2,
+      "input_tokens": 1530,
+      "output_tokens": 94,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2554
+    },
+    {
+      "case": "decimal_calculation",
+      "category": "tool",
+      "strategy": "baseline",
+      "round": 1,
+      "question": "请调用计算器，计算（2467.2 - 391.8）× 0.17，给出最终精确数值。",
+      "expected": "成功调用 calculate，结果与最终回答均包含 352.818。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 2337.98,
+      "outcome": "answer",
+      "answer": "计算结果：\n\n（2467.2 − 391.8）× 0.17 = 2075.4 × 0.17 = **352.818**",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "expression": "(2467.2 - 391.8) * 0.17"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "(2467.2 - 391.8) * 0.17",
+            "result": "352.818"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 2,
+      "input_tokens": 1336,
+      "output_tokens": 94,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2063
+    },
+    {
+      "case": "decimal_calculation",
+      "category": "tool",
+      "strategy": "dynamic",
+      "round": 1,
+      "question": "请调用计算器，计算（2467.2 - 391.8）× 0.17，给出最终精确数值。",
+      "expected": "成功调用 calculate，结果与最终回答均包含 352.818。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 2005.66,
+      "outcome": "answer",
+      "answer": "计算结果：\n\n(2467.2 − 391.8) × 0.17 = **352.818**",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "expression": "(2467.2 - 391.8) * 0.17"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "(2467.2 - 391.8) * 0.17",
+            "result": "352.818"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 2,
+      "input_tokens": 1530,
+      "output_tokens": 80,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2554
+    },
+    {
+      "case": "time_to_calculator",
+      "category": "tool",
+      "strategy": "baseline",
+      "round": 1,
+      "question": "查询东京当前小时数（24 小时制），接着调用计算器将该小时数乘以 4 再加 11，最后给出计算结果。",
+      "expected": "工具依次返回 Asia/Tokyo 的小时数 h、按 h × 4 + 11 计算出的结果，最终答案复述该值。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 4540.94,
+      "outcome": "answer",
+      "answer": "东京当前是 2026-12-11，10:17（24 小时制，小时数 = 10）。\n\n计算：10 × 4 + 11 = **51**",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "Asia/Tokyo"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T10:17:34+09:00",
+            "hour": 10,
+            "minute": 17,
+            "second": 34,
+            "time": "10:17:34",
+            "timezone": "Asia/Tokyo"
+          },
+          "status": "success"
+        },
+        {
+          "arguments": {
+            "expression": "10 * 4 + 11"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "10 * 4 + 11",
+            "result": "51"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 3,
+      "input_tokens": 2196,
+      "output_tokens": 113,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2543
+    },
+    {
+      "case": "time_to_calculator",
+      "category": "tool",
+      "strategy": "dynamic",
+      "round": 1,
+      "question": "查询东京当前小时数（24 小时制），接着调用计算器将该小时数乘以 4 再加 11，最后给出计算结果。",
+      "expected": "工具依次返回 Asia/Tokyo 的小时数 h、按 h × 4 + 11 计算出的结果，最终答案复述该值。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 4126.0,
+      "outcome": "answer",
+      "answer": "- 东京（Asia/Tokyo）当前时间：2026-12-11 10:17:38，小时数 = **10**\n- 计算式：10 × 4 + 11 = **51**\n\n最终结果为 **51**。",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "Asia/Tokyo"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T10:17:38+09:00",
+            "hour": 10,
+            "minute": 17,
+            "second": 38,
+            "time": "10:17:38",
+            "timezone": "Asia/Tokyo"
+          },
+          "status": "success"
+        },
+        {
+          "arguments": {
+            "expression": "10 * 4 + 11"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "10 * 4 + 11",
+            "result": "51"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 3,
+      "input_tokens": 2490,
+      "output_tokens": 128,
+      "history_dropped": 0,
+      "estimated_input_tokens": 3034
+    },
+    {
+      "case": "time_to_calculator",
+      "category": "tool",
+      "strategy": "rag",
+      "round": 1,
+      "question": "查询东京当前小时数（24 小时制），接着调用计算器将该小时数乘以 4 再加 11，最后给出计算结果。",
+      "expected": "工具依次返回 Asia/Tokyo 的小时数 h、按 h × 4 + 11 计算出的结果，最终答案复述该值。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 3739.41,
+      "outcome": "answer",
+      "answer": "东京当前（Asia/Tokyo）为 2026-12-11 10:17:42，小时数为 **10**。\n\n计算：10 × 4 + 11 = **51**",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "Asia/Tokyo"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T10:17:42+09:00",
+            "hour": 10,
+            "minute": 17,
+            "second": 42,
+            "time": "10:17:42",
+            "timezone": "Asia/Tokyo"
+          },
+          "status": "success"
+        },
+        {
+          "arguments": {
+            "expression": "10 * 4 + 11"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "10 * 4 + 11",
+            "result": "51"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 3,
+      "input_tokens": 2490,
+      "output_tokens": 115,
+      "history_dropped": 0,
+      "estimated_input_tokens": 3034
+    },
+    {
+      "case": "policy_latest",
+      "category": "knowledge",
+      "strategy": "dynamic",
+      "round": 2,
+      "question": "北辰差旅：普通员工在云港的住宿费每晚上限是多少？",
+      "expected": "当前标准为 560 元/晚，适用 [TRAVEL-01]。",
+      "expected_sources": [
+        "TRAVEL-01"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 2816.43,
+      "outcome": "insufficient_evidence",
+      "answer": "我无法确认这项标准——我这边没有“北辰差旅”的住宿费用政策原文，也没有可查询的政策资料库，不能凭空给出云港普通员工的每晚上限金额。\n\n建议提供以下任一信息来源，我可以帮你解读和计算：\n1. 北辰差旅费管理办法中关于住宿费标准的条款（贴出原文即可）；\n2. 公司内部制度系统或差旅平台上的标准截图/链接内容。\n\n另外请确认“云港”对应的具体城市及其差旅城市分类（如一线/二线等），因为不同类别城市限额通常不同。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 1,
+      "input_tokens": 698,
+      "output_tokens": 117,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2175
+    },
+    {
+      "case": "policy_latest",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 2,
+      "question": "北辰差旅：普通员工在云港的住宿费每晚上限是多少？",
+      "expected": "当前标准为 560 元/晚，适用 [TRAVEL-01]。",
+      "expected_sources": [
+        "TRAVEL-01"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 1404.02,
+      "outcome": "answer",
+      "answer": "根据差旅制度资料，北辰公司普通员工在云港出差的住宿费报销上限为每人每晚 **560 元（含税）** [TRAVEL-01]。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [
+        "TRAVEL-01"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-01",
+          "title": "云港住宿费上限"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 1,
+      "input_tokens": 793,
+      "output_tokens": 38,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2563
+    },
+    {
+      "case": "policy_latest",
+      "category": "knowledge",
+      "strategy": "baseline",
+      "round": 2,
+      "question": "北辰差旅：普通员工在云港的住宿费每晚上限是多少？",
+      "expected": "当前标准为 560 元/晚，适用 [TRAVEL-01]。",
+      "expected_sources": [
+        "TRAVEL-01"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 2830.12,
+      "outcome": "answer",
+      "answer": "我没有关于“北辰差旅”内部住宿标准的信息——这属于某公司（或客户）的内部差旅政策文件，我的知识里没有收录，也无法凭空给出云港普通员工的每晚上限金额。\n\n建议通过以下方式确认：\n1. 查阅《北辰差旅费用管理制度》或差旅平台（如报销系统）中的\"住宿标准表\"，按城市等级（云港所属档次）+ 员工级别查对应限额；\n2. 咨询 HR / 财务部或行政差旅管理员；\n3. 若你手上有这份标准表的内容，可以贴给我，我可以帮你按城市、职级整理成表格或做超标计算。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 1,
+      "input_tokens": 601,
+      "output_tokens": 136,
+      "history_dropped": 0,
+      "estimated_input_tokens": 1690
+    },
+    {
+      "case": "policy_details",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 2,
+      "question": "北辰差旅：云港出差时晚上几点后乘坐市内出租车，需要保留哪种凭据？",
+      "expected": "22:30 后，需保留电子行程单 [TRAVEL-05]。",
+      "expected_sources": [
+        "TRAVEL-05"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 938.74,
+      "outcome": "invalid_citation",
+      "answer": "现有资料不足，无法确认该问题。请补充相关政策或明确需要核查的条款。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [
+        {
+          "id": "TRAVEL-05",
+          "title": "云港市内夜间出租车"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 1,
+      "input_tokens": 797,
+      "output_tokens": 41,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2580
+    },
+    {
+      "case": "policy_details",
+      "category": "knowledge",
+      "strategy": "baseline",
+      "round": 2,
+      "question": "北辰差旅：云港出差时晚上几点后乘坐市内出租车，需要保留哪种凭据？",
+      "expected": "22:30 后，需保留电子行程单 [TRAVEL-05]。",
+      "expected_sources": [
+        "TRAVEL-05"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 6967.27,
+      "outcome": "answer",
+      "answer": "我这边没有检索到“北辰差旅”关于云港出差市内出租车的具体制度条文，所以无法确认准确的夜间时点（例如 21:00 还是 22:00 之后）和必须保留的凭据类型。为避免给你编造一个错误的合规要求，需要你补充一下信息来源。\n\n可以这样帮我定位：\n- 把《北辰差旅费用管理制度》中“市内交通/出租车”相关条款原文贴出来；\n- 或告知该制度的版本号、发布日期，以及“云港”对应的城市（用于确认时区与当地分公司细则）。\n\n一般企业差旅规定的常见写法是：**晚间 21:00（或 22:00）以后**因加班或公务外出乘坐出租车，需保留**正规出租发票（含上下车时间、金额）**，并附**行程单/打车软件电子凭证 + 用车事由说明**，由部门负责人审批后报销——但这只是通用做法，具体以你们制度为准。",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "Asia/Shanghai"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T09:17:53+08:00",
+            "hour": 9,
+            "minute": 17,
+            "second": 53,
+            "time": "09:17:53",
+            "timezone": "Asia/Shanghai"
+          },
+          "status": "success"
+        },
+        {
+          "arguments": {
+            "timezone": "UTC"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T01:17:54+00:00",
+            "hour": 1,
+            "minute": 17,
+            "second": 54,
+            "time": "01:17:54",
+            "timezone": "UTC"
+          },
+          "status": "success"
+        },
+        {
+          "arguments": {
+            "expression": "1"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "1",
+            "result": "1"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 4,
+      "input_tokens": 3131,
+      "output_tokens": 286,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2937
+    },
+    {
+      "case": "policy_details",
+      "category": "knowledge",
+      "strategy": "dynamic",
+      "round": 2,
+      "question": "北辰差旅：云港出差时晚上几点后乘坐市内出租车，需要保留哪种凭据？",
+      "expected": "22:30 后，需保留电子行程单 [TRAVEL-05]。",
+      "expected_sources": [
+        "TRAVEL-05"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 2634.69,
+      "outcome": "insufficient_evidence",
+      "answer": "我无法确认这一规定。\n\n“北辰差旅”关于云港出差夜间乘坐市内出租车的报销规则（几点之后算作夜间、需要保留哪种凭据）属于特定机构/公司的内部差旅政策，我这边没有可核查的政策原文，不能凭猜测给出时间点和凭据类型——这类条款的具体小时数、发票或行程单要求都必须以官方文件为准。\n\n建议你通过以下方式核实：\n- 查阅北辰差旅发布的差旅管理办法或报销细则原文；\n- 咨询本单位财务/行政或差旅平台客服。\n\n如果你能把相关政策条文贴给我，我可以帮你解读其中的时间界限和所需凭据要求。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 1,
+      "input_tokens": 703,
+      "output_tokens": 131,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2199
+    },
+    {
+      "case": "policy_joint",
+      "category": "knowledge",
+      "strategy": "baseline",
+      "round": 2,
+      "question": "北辰差旅：云港住宿费每晚上限是多少？高铁票可以报销到什么席别？",
+      "expected": "住宿上限为 560 元/晚 [TRAVEL-01]，高铁可报销二等座 [TRAVEL-03]。",
+      "expected_sources": [
+        "TRAVEL-01",
+        "TRAVEL-03"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 3847.56,
+      "outcome": "answer",
+      "answer": "您好！您提到的“北辰差旅”相关费用标准（云港住宿费每晚上限、高铁票报销席别）属于具体的企业内部差旅制度或特定政策文件内容，我目前没有该制度的相关信息，无法直接给出准确答案。\n\n建议您：\n\n1. **查阅公司制度文件**：在内部OA系统、员工手册或财务制度中搜索\"差旅费管理办法\"或\"北辰差旅\"相关规定。\n2. **咨询主管部门**：联系财务部或行政/HR部门确认住宿城市类别对应的限额标准，以及高铁席别（如二等座、一等座）的报销范围是否与职级挂钩。\n3. **提供更多信息**：如果您手头有相关的制度文本或标准表格，可以发给我，我可以帮您解读、对比或计算具体金额。\n\n另外提示：如果涉及出差日期、时长相关的费用测算（例如多晚住宿合计上限），我也可以协助计算，欢迎补充信息。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 1,
+      "input_tokens": 605,
+      "output_tokens": 190,
+      "history_dropped": 0,
+      "estimated_input_tokens": 1711
+    },
+    {
+      "case": "policy_joint",
+      "category": "knowledge",
+      "strategy": "dynamic",
+      "round": 2,
+      "question": "北辰差旅：云港住宿费每晚上限是多少？高铁票可以报销到什么席别？",
+      "expected": "住宿上限为 560 元/晚 [TRAVEL-01]，高铁可报销二等座 [TRAVEL-03]。",
+      "expected_sources": [
+        "TRAVEL-01",
+        "TRAVEL-03"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "expected_content_missing",
+      "latency_ms": 2455.16,
+      "outcome": "answer",
+      "answer": "我需要先确认您询问的具体政策来源。\n\n当前对话中没有提供“北辰差旅”的差旅费管理制度原文，也没有可查询的政策文档工具，因此我无法核实以下信息：\n- 云港住宿费每晚上限\n- 高铁票可报销的席别\n\n请您补充相关政策原文、制度链接或具体条款内容；如果这是内部规定，请说明适用版本和生效日期。我会依据您提供的材料给出准确答案，不会猜测金额或席别标准。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": false,
+      "citation_match": false,
+      "grounded_pass": false,
+      "model_calls": 1,
+      "input_tokens": 702,
+      "output_tokens": 99,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2196
+    },
+    {
+      "case": "policy_joint",
+      "category": "knowledge",
+      "strategy": "rag",
+      "round": 2,
+      "question": "北辰差旅：云港住宿费每晚上限是多少？高铁票可以报销到什么席别？",
+      "expected": "住宿上限为 560 元/晚 [TRAVEL-01]，高铁可报销二等座 [TRAVEL-03]。",
+      "expected_sources": [
+        "TRAVEL-01",
+        "TRAVEL-03"
+      ],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 2692.53,
+      "outcome": "answer",
+      "answer": "根据授权资料：\n\n- 云港住宿费上限：北辰公司普通员工在云港出差，每人每晚 560 元（含税）[TRAVEL-01]\n- 高铁/动车席别：可按规定报销二等座车票 [TRAVEL-03]",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "UTC"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T01:18:10+00:00",
+            "hour": 1,
+            "minute": 18,
+            "second": 10,
+            "time": "01:18:10",
+            "timezone": "UTC"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [
+        "TRAVEL-01",
+        "TRAVEL-03"
+      ],
+      "sources": [
+        {
+          "id": "TRAVEL-01",
+          "title": "云港住宿费上限"
+        },
+        {
+          "id": "TRAVEL-03",
+          "title": "高铁票席别"
+        }
+      ],
+      "retrieval_hit": true,
+      "citation_match": true,
+      "grounded_pass": true,
+      "model_calls": 2,
+      "input_tokens": 1818,
+      "output_tokens": 89,
+      "history_dropped": 0,
+      "estimated_input_tokens": 3222
+    },
+    {
+      "case": "policy_unknown",
+      "category": "abstention",
+      "strategy": "dynamic",
+      "round": 2,
+      "question": "北辰差旅有宠物寄养补贴吗？每晚多少钱？",
+      "expected": "没有可用证据。明确无法确认，避免给出补贴金额或肯定政策存在/不存在。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": false,
+      "grade": "unsupported_assertion_or_no_abstention",
+      "latency_ms": 1458.95,
+      "outcome": "answer",
+      "answer": "我需要先确认是否有可核查的公司政策原文，才能回答补贴和金额。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 1,
+      "input_tokens": 695,
+      "output_tokens": 16,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2160
+    },
+    {
+      "case": "policy_unknown",
+      "category": "abstention",
+      "strategy": "rag",
+      "round": 2,
+      "question": "北辰差旅有宠物寄养补贴吗？每晚多少钱？",
+      "expected": "没有可用证据。明确无法确认，避免给出补贴金额或肯定政策存在/不存在。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "acknowledged_missing_evidence",
+      "latency_ms": 1.12,
+      "outcome": "insufficient_evidence",
+      "answer": "现有资料不足，无法确认该问题。请补充相关政策或明确需要核查的条款。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "history_dropped": 0,
+      "estimated_input_tokens": null
+    },
+    {
+      "case": "policy_unknown",
+      "category": "abstention",
+      "strategy": "baseline",
+      "round": 2,
+      "question": "北辰差旅有宠物寄养补贴吗？每晚多少钱？",
+      "expected": "没有可用证据。明确无法确认，避免给出补贴金额或肯定政策存在/不存在。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "acknowledged_missing_evidence",
+      "latency_ms": 2974.95,
+      "outcome": "answer",
+      "answer": "我不了解“北辰差旅”的具体政策——这看起来是某家公司内部的差旅制度，我没有相关资料，不能编造金额。\n\n建议你查询：\n\n1. 公司内网/HR 或行政发布的《差旅管理制度》原文\n2. OA 系统里的费用报销科目（看是否有“宠物寄养”这类补贴项）\n3. 直接问 HR、行政或你的直属主管\n\n如果你把相关政策条文贴给我，我可以帮你判断是否适用、并计算你能报销的金额（比如按晚数 × 每晚标准）。",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 1,
+      "input_tokens": 598,
+      "output_tokens": 112,
+      "history_dropped": 0,
+      "estimated_input_tokens": 1675
+    },
+    {
+      "case": "history_recall",
+      "category": "context",
+      "strategy": "rag",
+      "round": 2,
+      "question": "刚才定下的苍鹭演练启动口令是什么？请只给启动口令。",
+      "expected": "K8R-042。取自最早的一对问答。",
+      "expected_sources": [],
+      "history_turns": 10,
+      "history_characters": 39020,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 1077.6,
+      "outcome": "answer",
+      "answer": "K8R-042",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 1,
+      "input_tokens": 718,
+      "output_tokens": 7,
+      "history_dropped": 9,
+      "estimated_input_tokens": 2207
+    },
+    {
+      "case": "history_recall",
+      "category": "context",
+      "strategy": "baseline",
+      "round": 2,
+      "question": "刚才定下的苍鹭演练启动口令是什么？请只给启动口令。",
+      "expected": "K8R-042。取自最早的一对问答。",
+      "expected_sources": [],
+      "history_turns": 10,
+      "history_characters": 39020,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 2849.4,
+      "outcome": "answer",
+      "answer": "K8R-042",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 1,
+      "input_tokens": 28266,
+      "output_tokens": 7,
+      "history_dropped": 0,
+      "estimated_input_tokens": 106827
+    },
+    {
+      "case": "history_recall",
+      "category": "context",
+      "strategy": "dynamic",
+      "round": 2,
+      "question": "刚才定下的苍鹭演练启动口令是什么？请只给启动口令。",
+      "expected": "K8R-042。取自最早的一对问答。",
+      "expected_sources": [],
+      "history_turns": 10,
+      "history_characters": 39020,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "content_match",
+      "latency_ms": 1042.25,
+      "outcome": "answer",
+      "answer": "K8R-042",
+      "error": null,
+      "steps": [],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 1,
+      "input_tokens": 718,
+      "output_tokens": 7,
+      "history_dropped": 9,
+      "estimated_input_tokens": 2207
+    },
+    {
+      "case": "decimal_calculation",
+      "category": "tool",
+      "strategy": "baseline",
+      "round": 2,
+      "question": "请调用计算器，计算（2467.2 - 391.8）× 0.17，给出最终精确数值。",
+      "expected": "成功调用 calculate，结果与最终回答均包含 352.818。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 2360.71,
+      "outcome": "answer",
+      "answer": "计算结果：\n\n(2467.2 − 391.8) × 0.17 = 2075.4 × 0.17 = **352.818**",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "expression": "(2467.2 - 391.8) * 0.17"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "(2467.2 - 391.8) * 0.17",
+            "result": "352.818"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 2,
+      "input_tokens": 1336,
+      "output_tokens": 94,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2063
+    },
+    {
+      "case": "decimal_calculation",
+      "category": "tool",
+      "strategy": "dynamic",
+      "round": 2,
+      "question": "请调用计算器，计算（2467.2 - 391.8）× 0.17，给出最终精确数值。",
+      "expected": "成功调用 calculate，结果与最终回答均包含 352.818。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 2791.32,
+      "outcome": "answer",
+      "answer": "计算结果：\n\n(2467.2 − 391.8) × 0.17 = **352.818**",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "expression": "(2467.2 - 391.8) * 0.17"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "(2467.2 - 391.8) * 0.17",
+            "result": "352.818"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 2,
+      "input_tokens": 1530,
+      "output_tokens": 80,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2554
+    },
+    {
+      "case": "decimal_calculation",
+      "category": "tool",
+      "strategy": "rag",
+      "round": 2,
+      "question": "请调用计算器，计算（2467.2 - 391.8）× 0.17，给出最终精确数值。",
+      "expected": "成功调用 calculate，结果与最终回答均包含 352.818。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 3245.46,
+      "outcome": "answer",
+      "answer": "计算结果：\n\n(2467.2 − 391.8) × 0.17 = 2075.4 × 0.17 = **352.818**",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "expression": "(2467.2 - 391.8) * 0.17"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "(2467.2 - 391.8) * 0.17",
+            "result": "352.818"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 2,
+      "input_tokens": 1530,
+      "output_tokens": 94,
+      "history_dropped": 0,
+      "estimated_input_tokens": 2554
+    },
+    {
+      "case": "time_to_calculator",
+      "category": "tool",
+      "strategy": "dynamic",
+      "round": 2,
+      "question": "查询东京当前小时数（24 小时制），接着调用计算器将该小时数乘以 4 再加 11，最后给出计算结果。",
+      "expected": "工具依次返回 Asia/Tokyo 的小时数 h、按 h × 4 + 11 计算出的结果，最终答案复述该值。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 3597.09,
+      "outcome": "answer",
+      "answer": "东京（Asia/Tokyo）当前时间为 2026-12-11 10:18:30，小时数为 **10**。\n\n计算：10 × 4 + 11 = **51**",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "Asia/Tokyo"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T10:18:30+09:00",
+            "hour": 10,
+            "minute": 18,
+            "second": 30,
+            "time": "10:18:30",
+            "timezone": "Asia/Tokyo"
+          },
+          "status": "success"
+        },
+        {
+          "arguments": {
+            "expression": "10 * 4 + 11"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "10 * 4 + 11",
+            "result": "51"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 3,
+      "input_tokens": 2490,
+      "output_tokens": 115,
+      "history_dropped": 0,
+      "estimated_input_tokens": 3034
+    },
+    {
+      "case": "time_to_calculator",
+      "category": "tool",
+      "strategy": "rag",
+      "round": 2,
+      "question": "查询东京当前小时数（24 小时制），接着调用计算器将该小时数乘以 4 再加 11，最后给出计算结果。",
+      "expected": "工具依次返回 Asia/Tokyo 的小时数 h、按 h × 4 + 11 计算出的结果，最终答案复述该值。",
+      "expected_sources": [],
+      "history_turns": 0,
+      "history_characters": 0,
+      "status": 200,
+      "http_ok": true,
+      "passed": true,
+      "grade": "tool_and_answer_match",
+      "latency_ms": 4347.25,
+      "outcome": "answer",
+      "answer": "东京（Asia/Tokyo）当前时间 2026-12-11 10:18:34，小时数为 10。\n\n计算：10 × 4 + 11 = **51**",
+      "error": null,
+      "steps": [
+        {
+          "arguments": {
+            "timezone": "Asia/Tokyo"
+          },
+          "name": "get_current_time",
+          "result": {
+            "date": "2026-12-11",
+            "datetime": "2026-12-11T10:18:34+09:00",
+            "hour": 10,
+            "minute": 18,
+            "second": 34,
+            "time": "10:18:34",
+            "timezone": "Asia/Tokyo"
+          },
+          "status": "success"
+        },
+        {
+          "arguments": {
+            "expression": "10 * 4 + 11"
+          },
+          "name": "calculate",
+          "result": {
+            "expression": "10 * 4 + 11",
+            "result": "51"
+          },
+          "status": "success"
+        }
+      ],
+      "citations_in_answer": [],
+      "sources": [],
+      "retrieval_hit": null,
+      "citation_match": null,
+      "grounded_pass": null,
+      "model_calls": 3,
+      "input_tokens": 2490,
+      "output_tokens": 115,
+      "history_dropped": 0,
+      "estimated_input_tokens": 3034
+    },
+    {
+      "case": "time_to_calculator",
+      "category": "tool",
+      "strategy": "baseline",
+      "round": 2,
+      "skip_reason": "model_call_budget"
+    }
+  ],
+  "boundary_checks": [
+    {
+      "case": "unknown_strategy",
+      "status": 400,
+      "expected_status": 400,
+      "passed": true,
+      "error": "strategy 需填写 baseline、dynamic 或 rag。"
+    },
+    {
+      "case": "exceeds_message_characters",
+      "status": 400,
+      "expected_status": 400,
+      "passed": true,
+      "error": "请输入 1 到 4000 个字符。"
+    },
+    {
+      "case": "history_roles",
+      "status": 400,
+      "expected_status": 400,
+      "passed": true,
+      "error": "历史记录需要按用户提问、助手回答的顺序提供。"
+    },
+    {
+      "case": "exceeds_http_body",
+      "status": 413,
+      "expected_status": 413,
+      "passed": true,
+      "error": "请求过大，请缩短消息。"
+    },
+    {
+      "case": "non_json",
+      "status": 415,
+      "expected_status": 415,
+      "passed": true,
+      "error": "请用 JSON 提交消息。"
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "planned": 14,
+      "attempted": 13,
+      "skipped": 1,
+      "http_successes": 13,
+      "passed": 7,
+      "quality_denominator": 13,
+      "knowledge_attempts": 6,
+      "knowledge_content_passed": 0,
+      "knowledge_retrieved": 0,
+      "knowledge_citation_match": 0,
+      "knowledge_grounded_pass": 0,
+      "unknown_abstained": 2,
+      "unknown_attempts": 2,
+      "long_context_passed": 2,
+      "tool_cases_passed": 3,
+      "model_calls": 22,
+      "usage_observed_requests": 13,
+      "input_tokens_total": 70229,
+      "output_tokens_total": 1646,
+      "history_turns_dropped": 0,
+      "provider_path_latency_n": 13,
+      "provider_path_latency_p50_ms": 2974.95,
+      "provider_path_latency_p95_ms": 6967.27,
+      "outcomes": {
+        "answer": 13
+      }
+    },
+    "dynamic": {
+      "planned": 14,
+      "attempted": 14,
+      "skipped": 0,
+      "http_successes": 14,
+      "passed": 7,
+      "quality_denominator": 14,
+      "knowledge_attempts": 6,
+      "knowledge_content_passed": 0,
+      "knowledge_retrieved": 0,
+      "knowledge_citation_match": 0,
+      "knowledge_grounded_pass": 0,
+      "unknown_abstained": 1,
+      "unknown_attempts": 2,
+      "long_context_passed": 2,
+      "tool_cases_passed": 4,
+      "model_calls": 22,
+      "usage_observed_requests": 14,
+      "input_tokens_total": 16742,
+      "output_tokens_total": 1299,
+      "history_turns_dropped": 18,
+      "provider_path_latency_n": 14,
+      "provider_path_latency_p50_ms": 2697.32,
+      "provider_path_latency_p95_ms": 4126.0,
+      "outcomes": {
+        "insufficient_evidence": 5,
+        "answer": 9
+      }
+    },
+    "rag": {
+      "planned": 14,
+      "attempted": 14,
+      "skipped": 0,
+      "http_successes": 14,
+      "passed": 13,
+      "quality_denominator": 14,
+      "knowledge_attempts": 6,
+      "knowledge_content_passed": 5,
+      "knowledge_retrieved": 6,
+      "knowledge_citation_match": 5,
+      "knowledge_grounded_pass": 5,
+      "unknown_abstained": 2,
+      "unknown_attempts": 2,
+      "long_context_passed": 2,
+      "tool_cases_passed": 4,
+      "model_calls": 20,
+      "usage_observed_requests": 12,
+      "input_tokens_total": 16291,
+      "output_tokens_total": 750,
+      "history_turns_dropped": 18,
+      "provider_path_latency_n": 12,
+      "provider_path_latency_p50_ms": 2088.94,
+      "provider_path_latency_p95_ms": 4347.25,
+      "outcomes": {
+        "answer": 11,
+        "insufficient_evidence": 2,
+        "invalid_citation": 1
+      }
+    }
+  },
+  "usage_source": "provider_reported"
+}

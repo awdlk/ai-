@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9fd">
+  <title>对话工作台 · ReAct Agent</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="工作台导航">
+      <div class="brand">
+        <span class="agent-mark brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div>
+          <div class="brand-title">ReAct Agent</div>
+          <div class="brand-caption">智能体工作台</div>
+        </div>
+      </div>
+
+      <button id="new-chat" class="new-chat" type="button">
+        <span class="glyph glyph-plus" aria-hidden="true"></span>
+        <span>新建对话</span>
+      </button>
+
+      <div class="sidebar-section">
+        <div class="sidebar-heading">会话</div>
+        <button id="current-chat" class="conversation-nav" type="button">
+          <span class="glyph glyph-chat" aria-hidden="true"></span>
+          <span id="conversation-title">当前对话</span>
+        </button>
+      </div>
+
+      <section class="sidebar-section tool-section" aria-labelledby="tools-heading">
+        <h2 id="tools-heading" class="sidebar-heading">已注册工具</h2>
+        <div id="tool-list" class="tool-list"></div>
+      </section>
+
+      <div class="sidebar-footer">
+        <span class="stack-icon" aria-hidden="true">⌘</span>
+        <span>Python <span aria-hidden="true">/</span> LangChain</span>
+      </div>
+    </aside>
+
+    <main class="chat" aria-labelledby="chat-title">
+      <header class="topbar">
+        <div class="topbar-identity">
+          <span class="agent-mark compact-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <h1 id="chat-title">对话工作台</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="mode-badge" id="mode-badge" data-mode="loading">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="mode-label">连接中</span>
+          </span>
+          <button id="trace-toggle" class="mobile-button" type="button" aria-controls="trace-panel" aria-expanded="false">
+            <span class="glyph glyph-flow" aria-hidden="true"></span><span>调用记录</span>
+          </button>
+          <button id="mobile-new-chat" class="mobile-button mobile-new-chat" type="button" aria-label="新建对话" title="新建对话">
+            <span class="glyph glyph-plus" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <div id="chat-scroll" class="chat-scroll">
+        <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+          <div class="welcome-mark" aria-hidden="true">
+            <span class="agent-mark hero-mark"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <h2 id="welcome-title">有什么可以帮你？</h2>
+          <p>查询时区、计算表达式，或在一次提问里串起两个工具。</p>
+          <div id="example-list" class="example-list" aria-label="示例问题"></div>
+        </section>
+
+        <div id="conversation" class="conversation" aria-label="对话记录" hidden></div>
+        <div id="reply-status" class="sr-only" role="status" aria-live="polite"></div>
+      </div>
+
+      <footer class="composer-wrap">
+        <div class="composer-inner">
+          <div id="connection-error" class="connection-error" role="alert" hidden>
+            <span id="connection-error-text"></span>
+            <button id="retry-config" type="button">重新连接</button>
+          </div>
+          <form id="composer" class="composer">
+            <label class="sr-only" for="message">输入你的问题</label>
+            <textarea id="message" name="message" rows="1" maxlength="4000" placeholder="问一个问题，或试试上面的示例…"></textarea>
+            <button id="send-message" class="send-button" type="submit" aria-label="发送消息" title="发送消息" disabled>
+              <span class="glyph glyph-up" aria-hidden="true"></span>
+            </button>
+          </form>
+          <div class="composer-meta">
+            <div class="composer-settings">
+              <label id="strategy-control" class="strategy-control" hidden>
+                <span>回复策略</span>
+                <select id="strategy" name="strategy" disabled></select>
+              </label>
+              <span id="model-label"></span>
+            </div>
+            <span class="keyboard-hint"><kbd>Enter</kbd> 发送 <span class="hint-spacer">·</span> <kbd>Shift + Enter</kbd> 换行</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <button id="trace-backdrop" class="trace-backdrop" type="button" aria-label="关闭调用记录" hidden></button>
+    <aside id="trace-panel" class="trace-panel" aria-labelledby="trace-title">
+      <div class="trace-header">
+        <span class="trace-header-icon" aria-hidden="true"><span class="glyph glyph-flow"></span></span>
+        <div class="trace-headings">
+          <h2 id="trace-title">工具调用记录</h2>
+          <span id="trace-count">暂无调用</span>
+        </div>
+        <button id="trace-close" class="mobile-button trace-close" type="button" aria-label="关闭调用记录">
+          <span class="glyph glyph-close" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div id="trace-body" class="trace-body" role="region" aria-label="调用步骤" aria-live="polite"></div>
+
+      <div class="trace-footer">
+        <span class="glyph glyph-code" aria-hidden="true">｛｝</span>
+        <span>Function Calling</span>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>
